@@ -1,0 +1,25 @@
+# Build .NET
+bin/
+obj/
+out/
+dist/
+*.zip
+*.user
+
+# Editor e sistema
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Dati e impostazioni locali (possono contenere chiavi o password)
+.env
+.claude/settings.local.json
+Bacheca.data.json
+Jellyfin.Plugin.Bacheca.xml

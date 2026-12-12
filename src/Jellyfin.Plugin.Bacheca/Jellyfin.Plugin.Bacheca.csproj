@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Jellyfin.Plugin.Bacheca</RootNamespace>
+    <AssemblyName>Jellyfin.Plugin.Bacheca</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Sovrascritto dalla GitHub Action con /p:Version=x.y.z.0 -->
+    <Version>1.0.0.0</Version>
+    <!-- Versione dei pacchetti Jellyfin con cui compilare (ABI 12.x) -->
+    <JellyfinVersion Condition=" '$(JellyfinVersion)' == '' ">12.0.0</JellyfinVersion>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Configuration\config.html" />
+    <None Remove="Web\client.js" />
+    <None Remove="Web\i18n.js" />
+    <EmbeddedResource Include="Configuration\config.html" />
+    <EmbeddedResource Include="Web\client.js" />
+    <EmbeddedResource Include="Web\i18n.js" />
+  </ItemGroup>
+
+</Project>

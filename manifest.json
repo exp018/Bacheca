@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "ec0cbbdf-34b0-4f5f-a488-0f284dc0752e",
+    "name": "Bacheca",
+    "description": "A bell with announcements for your users: your own messages plus automatic notifications from Seerr (new movies and shows), Maintainerr (titles leaving soon) and jfa-go (account expiry). Available in English, Italian, Spanish, French, German and Portuguese.",
+    "overview": "Announcements and notifications for your users, right inside Jellyfin",
+    "owner": "exp018",
+    "category": "General",
+    "versions": []
+  }
+]

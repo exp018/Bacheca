@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dashboard Bacheca (mock)</title>
+<style>body{margin:0;padding:20px;background:#101010;color:#eee;font-family:Arial}input,textarea,select{display:block;width:100%;box-sizing:border-box;margin:.3em 0 .6em}input[type=checkbox]{display:inline;width:auto}</style></head><body>
+<div id="host"></div>
+<script>
+// ?lang=de sceglie la lingua, come fa Jellyfin con <html lang>.
+document.documentElement.lang = new URLSearchParams(location.search).get('lang') || 'en';
+let cfg = { WebhookKey: 'chiave123', SeerrMediaAvailable: true, RetentionDays: 60, MaxAnnouncements: 200 };
+window.ApiClient = { accessToken: () => 'tok', getUrl: p => location.origin + '/' + p.replace(/^\//, ''), serverAddress: () => location.origin,
+  getUsers: async () => [{ Id: '11111111111111111111111111111111', Name: 'Anna', Policy: { IsAdministrator: true } }, { Id: '22222222222222222222222222222222', Name: 'Luca' }],
+  getPluginConfiguration: async () => cfg, updatePluginConfiguration: async (id, c) => { cfg = c; return {}; } };
+window.Dashboard = { showLoadingMsg() {}, hideLoadingMsg() {}, processPluginConfigurationUpdateResult() {}, alert: m => { window.lastToast = m; } };
+const of = window.fetch; window.fetch = (u, o = {}) => { o.headers = Object.assign({}, o.headers, { 'X-Test-User': '11111111-1111-1111-1111-111111111111', 'X-Test-Admin': '1' }); return of(u, o); };
+of('/config.html').then(r => r.text()).then(html => {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const page = doc.querySelector('#BachecaConfigPage');
+  const code = page.querySelector('script').textContent;
+  document.querySelector('#host').appendChild(page);
+  // Come emby-input/textarea/select: creano la <label> dall'attributo.
+  page.querySelectorAll('[label]').forEach(n => { const l = document.createElement('label'); l.textContent = n.getAttribute('label'); n.parentNode.insertBefore(l, n); });
+  (0, eval)(code);
+  page.dispatchEvent(new Event('pageshow'));
+});
+</script></body></html>

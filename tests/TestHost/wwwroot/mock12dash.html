@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Jellyfin 12 dashboard (mock)</title>
+<style>
+body{margin:0;background:#101010;color:#fff;font-family:Inter,Arial,sans-serif}
+header.MuiAppBar-root{position:fixed;top:0;left:0;right:0;height:56px;z-index:1100;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 16px;background:#101010}
+.MuiIconButton-root{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:none;border:0}
+.toolbar{position:fixed;top:60px;left:0;right:0;display:flex;justify-content:flex-end;gap:12px;padding:0 16px}
+.toolbar input{width:240px;height:36px;border-radius:4px;border:0;background:#333;color:#fff;padding:0 12px}
+</style></head><body>
+<header class="MuiAppBar-root"><button class="MuiIconButton-root" aria-label="Aiuto">?</button>
+<button class="MuiIconButton-root" aria-label="Menù Utente" aria-controls="app-user-menu"><span class="MuiAvatar-root">👤</span></button></header>
+<div class="toolbar"><button>Gestisci Archivi</button><div class="MuiInputBase-root"><input aria-label="Cerca" placeholder="Cerca"></div></div>
+<script>
+window.ApiClient = { getCurrentUserId: () => '33333333-3333-3333-3333-333333333333', accessToken: () => 'tok', getUrl: (p) => location.origin + '/' + p.replace(/^\//,''), serverAddress: () => location.origin };
+const of = window.fetch; window.fetch = (u, o={}) => { o.headers = Object.assign({}, o.headers, {'X-Test-User': ApiClient.getCurrentUserId()}); return of(u, o); };
+</script>
+<script src="/Bacheca/client.js" defer></script>
+</body></html>

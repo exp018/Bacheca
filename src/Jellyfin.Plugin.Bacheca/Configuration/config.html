@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bacheca</title>
+</head>
+<body>
+<div id="BachecaConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-textarea">
+    <style>
+        #BachecaConfigPage .bc-card{background:rgba(127,127,127,.08);border-radius:10px;padding:1.2em 1.4em;margin-bottom:1.6em}
+        #BachecaConfigPage .bc-card h2{margin-top:0}
+        #BachecaConfigPage .bc-row{display:flex;gap:.8em;align-items:flex-start;padding:.8em 0;border-bottom:1px solid rgba(127,127,127,.18)}
+        #BachecaConfigPage .bc-row:last-child{border-bottom:0}
+        #BachecaConfigPage .bc-main{flex:1;min-width:0}
+        #BachecaConfigPage .bc-title{font-weight:600}
+        #BachecaConfigPage .bc-msg{opacity:.85;white-space:pre-line;margin:.2em 0}
+        #BachecaConfigPage .bc-meta{opacity:.6;font-size:.85em}
+        #BachecaConfigPage .bc-tag{display:inline-block;padding:0 .5em;border-radius:1em;font-size:.8em;margin-right:.4em;background:rgba(0,164,220,.2)}
+        #BachecaConfigPage .bc-url{font-family:monospace;font-size:.9em;word-break:break-all;background:rgba(0,0,0,.25);padding:.5em .7em;border-radius:6px;margin:.3em 0 .9em;cursor:pointer}
+        #BachecaConfigPage .bc-actions button{margin:0 0 0 .3em}
+        #BachecaConfigPage .bc-muted{opacity:.65}
+        #BachecaConfigPage .bc-users{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:.3em 1em;margin:.5em 0 0 .2em}
+        #BachecaConfigPage .bc-users label,#BachecaConfigPage .bc-aud label{display:flex;align-items:center;gap:.5em;cursor:pointer}
+        #BachecaConfigPage .bc-aud{margin:.5em 0 1em}
+        #BachecaConfigPage .bc-tag.bc-private{background:rgba(220,140,0,.25)}
+    </style>
+    <div class="content-primary">
+
+        <div class="verticalSection">
+            <h1 class="sectionTitle">🔔 Bacheca</h1>
+            <p class="bc-muted" data-t="d.intro">Announcements your users see in the bell in the top bar.</p>
+        </div>
+
+        <!-- Nuovo annuncio -->
+        <div class="bc-card">
+            <h2 data-t="d.new">New announcement</h2>
+            <form id="bcNewForm">
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="bcTitle" data-t-label="d.title" label="Title" maxlength="120" data-t-ph="d.titlePh" placeholder="e.g. 🧩 What's new on the server" />
+                </div>
+                <div class="inputContainer">
+                    <textarea is="emby-textarea" id="bcMessage" data-t-label="d.message" label="Message" rows="4" data-t-ph="d.messagePh" placeholder="e.g. JellyClip plugin added: you can now make clips from movies!"></textarea>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="bcLink" data-t-label="d.link" label="Link (optional)" placeholder="https://…" />
+                    <div class="fieldDescription" data-t="d.linkHelp">Opened when the user clicks the announcement: https://… or #/details?id=…</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="bcImage" data-t-label="d.image" label="Image (optional)" placeholder="https://…/image.jpg" />
+                </div>
+                <div class="checkboxContainer">
+                    <label><input is="emby-checkbox" type="checkbox" id="bcPinned" /><span data-t="d.pin">Pin to the top (never expires)</span></label>
+                </div>
+                <div class="selectContainer">
+                    <select is="emby-select" id="bcAudienceMode" data-t-label="d.audience" label="Recipients">
+                        <option value="tutti" data-t="d.all">All users</option>
+                        <option value="scelti" data-t="d.some">Only the selected recipients</option>
+                    </select>
+                </div>
+                <div id="bcAudience" class="bc-aud" hidden>
+                    <label><input type="checkbox" id="bcAdmins" /><span data-t="d.admins">All administrators</span></label>
+                    <div class="bc-muted" style="margin-top:.6em" data-t="d.users">Users:</div>
+                    <div id="bcUsers" class="bc-users bc-muted" data-t="d.loading">Loading…</div>
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span id="bcSubmitLabel" data-t="d.publishAll">Publish to all users</span></button>
+            </form>
+        </div>
+
+        <!-- Annunci pubblicati -->
+        <div class="bc-card">
+            <h2 data-t="d.published">Published announcements</h2>
+            <div id="bcList" class="bc-muted" data-t="d.loading">Loading…</div>
+        </div>
+
+        <!-- Webhook -->
+        <div class="bc-card">
+            <h2 data-t="d.connect">Connect Seerr and Maintainerr</h2>
+            <p class="bc-muted" data-t="d.connectHelp">Copy these addresses into the Notifications → Webhook settings of the two services (click to copy). If they run in the same Docker stack as Jellyfin, you can replace the first part with the internal address, e.g. http://jellyfin:8096</p>
+            <div><b>Seerr</b> <span data-t="d.evSeerr">("Media Available" event)</span></div>
+            <div class="bc-url" id="bcUrlSeerr"></div>
+            <div><b>Maintainerr</b> <span data-t="d.evMaint">("Media Added to Collection", "Media About to be Handled" events, etc.)</span></div>
+            <div class="bc-url" id="bcUrlMaintainerr"></div>
+            <div><b data-t="d.generic">Generic</b> <span data-t="d.evGeneric">(for your own scripts)</span> <code>{"title": "...", "message": "...", "link": "..."}</code></div>
+            <div class="bc-url" id="bcUrlGenerico"></div>
+            <button is="emby-button" type="button" id="bcRegen" class="raised"><span data-t="d.regen">Regenerate key</span></button>
+            <h3 style="margin-top:1.5em" data-t="d.hooks">Latest webhooks received</h3>
+            <div id="bcHooks" class="bc-muted" data-t="d.noHooks">None yet.</div>
+        </div>
+
+        <!-- Impostazioni -->
+        <div class="bc-card">
+            <h2 data-t="d.settings">Settings</h2>
+            <form id="bcSettingsForm">
+                <h3>Seerr</h3>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="SeerrMediaAvailable" /><span data-t="d.sSeerr">🎬 Movie/show added, when a request becomes available</span></label></div>
+                <h3>Maintainerr</h3>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="MaintainerrAddedToCollection" /><span data-t="d.sAdded">🗑️ Title added to the collection (e.g. "leaving soon")</span></label></div>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="MaintainerrAboutToBeHandled" /><span data-t="d.sSoon">⏰ "Will be removed in N days" reminder</span></label></div>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="MaintainerrHandled" /><span data-t="d.sHandled">👋 Title deleted</span></label></div>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="MaintainerrRemovedFromCollection" /><span data-t="d.sKept">✅ Title taken out of the collection (stays in the library)</span></label></div>
+                <h3 data-t="d.jfa">jfa-go – account expiry</h3>
+                <div class="fieldDescription" style="margin-bottom:1em" data-t="d.jfaHelp">The plugin reads expiry dates from jfa-go and reminds each user, privately, a few days before their account expires. If the account is renewed, the reminder disappears by itself.</div>
+                <div class="checkboxContainer"><label><input is="emby-checkbox" type="checkbox" id="JfaGoEnabled" /><span data-t="d.jfaOn">⏳ Remind users when their account is about to expire</span></label></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="JfaGoUrl" data-t-label="d.jfaUrl" label="jfa-go address" placeholder="http://jfa-go:8056" />
+                    <div class="fieldDescription" data-t="d.jfaUrlHelp">The address Jellyfin uses to reach jfa-go (in the same Docker network: http://service-name:8056). Add the base path if you use one.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="JfaGoUsername" data-t-label="d.jfaUser" label="jfa-go administrator username" autocomplete="off" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="password" id="JfaGoPassword" data-t-label="d.password" label="Password" autocomplete="new-password" />
+                    <div class="fieldDescription" data-t="d.jfaPassHelp">The same credentials you use for the jfa-go admin page (if jfa-go uses the Jellyfin login, those of your Jellyfin administrator).</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="JfaGoReminderDays" data-t-label="d.jfaDays" label="Days before expiry to send a reminder (comma separated)" placeholder="7,3,1" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="JfaGoLink" data-t-label="d.jfaLink" label="Link in the reminder (optional)" placeholder="https://.../my/account" />
+                    <div class="fieldDescription" data-t="d.jfaLinkHelp">For example the jfa-go "My account" page, where users can see their expiry date.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="JfaGoIntervalMinutes" min="5" max="1440" data-t-label="d.jfaEvery" label="Check every (minutes)" />
+                </div>
+                <div class="bc-muted" style="margin-bottom:.6em"><span data-t="d.jfaLast">Last check:</span> <span id="bcJfaStatus">–</span></div>
+                <button is="emby-button" type="button" id="bcJfaSync" class="raised"><span data-t="d.jfaNow">Save and check now</span></button>
+                <h3 data-t="d.cleanup">Cleanup</h3>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="RetentionDays" min="1" max="3650" data-t-label="d.retention" label="Delete unpinned announcements after (days)" />
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="MaxAnnouncements" min="10" max="5000" data-t-label="d.max" label="Maximum number of announcements kept" />
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span data-t="d.save">Save settings</span></button>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = 'ec0cbbdf-34b0-4f5f-a488-0f284dc0752e';
+            var page = document.querySelector('#BachecaConfigPage');
+            var checkboxes = ['SeerrMediaAvailable', 'MaintainerrAddedToCollection', 'MaintainerrAboutToBeHandled', 'MaintainerrHandled', 'MaintainerrRemovedFromCollection', 'JfaGoEnabled'];
+            var jfaTexts = ['JfaGoUrl', 'JfaGoUsername', 'JfaGoPassword', 'JfaGoReminderDays', 'JfaGoLink'];
+            var currentConfig = null;
+
+            function $(sel) { return page.querySelector(sel); }
+
+            // Traduzioni (Web/i18n.js): già caricate con la campanella, altrimenti le chiediamo al plugin.
+            var I18N = null;
+            function t() { return I18N.t.apply(null, arguments); }
+            function loadI18n() {
+                if (window.BachecaI18n) { I18N = window.BachecaI18n; return Promise.resolve(); }
+                return new Promise(function (resolve, reject) {
+                    var s = document.createElement('script');
+                    s.src = ApiClient.getUrl('Bacheca/i18n.js');
+                    s.onload = function () { I18N = window.BachecaI18n; resolve(); };
+                    s.onerror = function () { reject(new Error('i18n.js')); };
+                    document.head.appendChild(s);
+                });
+            }
+            function translatePage() {
+                page.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t(n.getAttribute('data-t')); });
+                page.querySelectorAll('[data-t-ph]').forEach(function (n) { n.placeholder = t(n.getAttribute('data-t-ph')); });
+                page.querySelectorAll('[data-t-label]').forEach(function (n) {
+                    var text = t(n.getAttribute('data-t-label'));
+                    n.setAttribute('label', text);
+                    // emby-input/textarea/select creano la loro <label> dall'attributo: se c'è già la aggiorniamo.
+                    var label = n.parentNode.querySelector('label');
+                    if (label) label.textContent = text;
+                });
+                updateAudienceUi();
+            }
+
+            function call(method, path, body) {
+                var opts = {
+                    method: method,
+                    headers: { 'Accept': 'application/json', 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' }
+                };
+                if (body) {
+                    opts.headers['Content-Type'] = 'application/json';
+                    opts.body = JSON.stringify(body);
+                }
+                return fetch(ApiClient.getUrl(path), opts).then(function (r) {
+                    if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+                    return r.status === 204 ? null : r.json();
+                });
+            }
+
+            function camel(o) {
+                if (Array.isArray(o)) return o.map(camel);
+                if (o && typeof o === 'object') {
+                    var r = {};
+                    Object.keys(o).forEach(function (k) { r[k.charAt(0).toLowerCase() + k.slice(1)] = camel(o[k]); });
+                    return r;
+                }
+                return o;
+            }
+
+            function toast(msg) {
+                if (window.Dashboard && Dashboard.alert) Dashboard.alert(msg); else alert(msg);
+            }
+
+            function fmtDate(iso) {
+                return I18N.parseDate(iso).toLocaleString(I18N.locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            }
+
+            function el(tag, cls, text) {
+                var e = document.createElement(tag);
+                if (cls) e.className = cls;
+                if (text != null) e.textContent = text;
+                return e;
+            }
+
+            var USERS = {};
+            function loadUsers() {
+                return ApiClient.getUsers().then(function (users) {
+                    var box = $('#bcUsers');
+                    box.textContent = '';
+                    box.classList.remove('bc-muted');
+                    USERS = {};
+                    users.sort(function (a, b) { return a.Name.localeCompare(b.Name); }).forEach(function (u) {
+                        USERS[normId(u.Id)] = u.Name;
+                        var label = el('label');
+                        var cb = el('input');
+                        cb.type = 'checkbox';
+                        cb.className = 'bc-user';
+                        cb.value = u.Id;
+                        label.appendChild(cb);
+                        label.appendChild(el('span', null, u.Name + (u.Policy && u.Policy.IsAdministrator ? ' (admin)' : '')));
+                        box.appendChild(label);
+                    });
+                }).catch(function () { $('#bcUsers').textContent = t('d.usersError'); });
+            }
+            function normId(id) { return String(id || '').replace(/-/g, '').toLowerCase(); }
+            function audienceLabel(a) {
+                var ids = a.userIds || [];
+                if (!a.adminOnly && !ids.length) return null;
+                var parts = [];
+                if (a.adminOnly) parts.push(t('d.adminsShort'));
+                ids.forEach(function (id) { parts.push(USERS[normId(id)] || t('d.unknownUser')); });
+                return '🔒 ' + parts.join(', ');
+            }
+            function updateAudienceUi() {
+                var chosen = $('#bcAudienceMode').value === 'scelti';
+                $('#bcAudience').hidden = !chosen;
+                $('#bcSubmitLabel').textContent = t(chosen ? 'd.publishSome' : 'd.publishAll');
+            }
+            $('#bcAudienceMode').addEventListener('change', updateAudienceUi);
+
+            function sourceName(s) {
+                if (s === 'manuale') return t('d.manual');
+                if (s === 'generico') return t('d.generic');
+                return { seerr: 'Seerr', maintainerr: 'Maintainerr', jfago: 'jfa-go' }[s] || s;
+            }
+
+            function loadOverview() {
+                return call('GET', 'Bacheca/Admin').then(function (data) {
+                    data = camel(data);
+                    var list = $('#bcList');
+                    list.textContent = '';
+                    list.classList.remove('bc-muted');
+                    if (!data.items.length) {
+                        list.appendChild(el('div', 'bc-muted', t('d.none')));
+                    }
+                    data.items.forEach(function (a) {
+                        var text = I18N.announcement(a);
+                        var row = el('div', 'bc-row');
+                        var main = el('div', 'bc-main');
+                        var titleEl = el('div', 'bc-title');
+                        if (a.pinned) titleEl.appendChild(el('span', null, '📌 '));
+                        titleEl.appendChild(el('span', null, text.title));
+                        main.appendChild(titleEl);
+                        if (text.message) main.appendChild(el('div', 'bc-msg', text.message));
+                        var meta = el('div', 'bc-meta');
+                        meta.appendChild(el('span', 'bc-tag', sourceName(a.source)));
+                        var aud = audienceLabel(a);
+                        if (aud) meta.appendChild(el('span', 'bc-tag bc-private', aud));
+                        meta.appendChild(document.createTextNode(fmtDate(a.createdAt) + ' · ' + I18N.tn('d.readBy', a.readCount)));
+                        main.appendChild(meta);
+                        row.appendChild(main);
+
+                        var actions = el('div', 'bc-actions');
+                        var pin = el('button', 'raised', t(a.pinned ? 'd.unpinBtn' : 'd.pinBtn'));
+                        pin.setAttribute('is', 'emby-button');
+                        pin.type = 'button';
+                        pin.addEventListener('click', function () {
+                            call('POST', 'Bacheca/' + a.id + '/Fissa?pinned=' + (!a.pinned)).then(loadOverview);
+                        });
+                        var del = el('button', 'raised', t('d.delete'));
+                        del.setAttribute('is', 'emby-button');
+                        del.type = 'button';
+                        del.addEventListener('click', function () {
+                            if (!confirm(t('d.confirmDelete', text.title))) return;
+                            call('DELETE', 'Bacheca/' + a.id).then(loadOverview);
+                        });
+                        actions.appendChild(pin);
+                        actions.appendChild(del);
+                        row.appendChild(actions);
+                        list.appendChild(row);
+                    });
+
+                    var hooks = $('#bcHooks');
+                    hooks.textContent = '';
+                    if (!data.lastWebhooks.length) hooks.textContent = t('d.noHooks');
+                    data.lastWebhooks.forEach(function (w) {
+                        hooks.appendChild(el('div', null, sourceName(w.source) + ' · ' + fmtDate(w.receivedAt) + ' · ' + w.type + ' → ' + I18N.outcome(w)));
+                    });
+                }).catch(function (e) {
+                    $('#bcList').textContent = t('d.loadError', e.message);
+                });
+            }
+
+            function renderUrls() {
+                var base = ApiClient.serverAddress().replace(/\/$/, '');
+                var key = encodeURIComponent(currentConfig.WebhookKey);
+                ['seerr', 'maintainerr', 'generico'].forEach(function (s) {
+                    var id = '#bcUrl' + s.charAt(0).toUpperCase() + s.slice(1);
+                    $(id).textContent = base + '/Bacheca/Webhook/' + (s === 'generico' ? 'generic' : s) + '?key=' + key;
+                });
+            }
+
+            function loadConfig() {
+                return ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    currentConfig = config;
+                    checkboxes.forEach(function (k) { $('#' + k).checked = !!config[k]; });
+                    $('#RetentionDays').value = config.RetentionDays;
+                    $('#MaxAnnouncements').value = config.MaxAnnouncements;
+                    jfaTexts.forEach(function (k) { $('#' + k).value = config[k] || ''; });
+                    $('#JfaGoIntervalMinutes').value = config.JfaGoIntervalMinutes || 60;
+                    renderUrls();
+                    loadJfaStatus();
+                });
+            }
+
+            function saveConfig(cfg) {
+                Dashboard.showLoadingMsg();
+                return ApiClient.updatePluginConfiguration(pluginId, cfg).then(function (r) {
+                    Dashboard.processPluginConfigurationUpdateResult(r);
+                    currentConfig = cfg;
+                    renderUrls();
+                });
+            }
+
+            page.querySelectorAll('.bc-url').forEach(function (n) {
+                n.addEventListener('click', function () {
+                    var text = n.textContent;
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(function () { toast(t('d.copied')); });
+                    } else {
+                        var r = document.createRange(); r.selectNodeContents(n);
+                        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+                    }
+                });
+            });
+
+            $('#bcNewForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var body = {
+                    Title: $('#bcTitle').value,
+                    Message: $('#bcMessage').value,
+                    Link: $('#bcLink').value,
+                    ImageUrl: $('#bcImage').value,
+                    Pinned: $('#bcPinned').checked,
+                    AdminOnly: false,
+                    UserIds: []
+                };
+                if (!body.Title.trim() && !body.Message.trim()) { toast(t('d.needText')); return false; }
+                if ($('#bcAudienceMode').value === 'scelti') {
+                    body.AdminOnly = $('#bcAdmins').checked;
+                    body.UserIds = Array.prototype.map.call(document.querySelectorAll('#BachecaConfigPage .bc-user:checked'), function (c) { return c.value; });
+                    if (!body.AdminOnly && !body.UserIds.length) { toast(t('d.needAudience')); return false; }
+                }
+                Dashboard.showLoadingMsg();
+                call('POST', 'Bacheca', body).then(function () {
+                    ['#bcTitle', '#bcMessage', '#bcLink', '#bcImage'].forEach(function (s) { $(s).value = ''; });
+                    $('#bcPinned').checked = false;
+                    $('#bcAdmins').checked = false;
+                    document.querySelectorAll('#BachecaConfigPage .bc-user').forEach(function (c) { c.checked = false; });
+                    $('#bcAudienceMode').value = 'tutti';
+                    updateAudienceUi();
+                    Dashboard.hideLoadingMsg();
+                    toast(t('d.done'));
+                    loadOverview();
+                }).catch(function (err) {
+                    Dashboard.hideLoadingMsg();
+                    toast(t('d.error', err.message));
+                });
+                return false;
+            });
+
+            $('#bcSettingsForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    checkboxes.forEach(function (k) { cfg[k] = $('#' + k).checked; });
+                    cfg.RetentionDays = parseInt($('#RetentionDays').value, 10) || 60;
+                    cfg.MaxAnnouncements = parseInt($('#MaxAnnouncements').value, 10) || 200;
+                    readJfa(cfg);
+                    return saveConfig(cfg);
+                });
+                return false;
+            });
+
+            function readJfa(cfg) {
+                cfg.JfaGoEnabled = $('#JfaGoEnabled').checked;
+                jfaTexts.forEach(function (k) { cfg[k] = $('#' + k).value.trim(); });
+                cfg.JfaGoIntervalMinutes = parseInt($('#JfaGoIntervalMinutes').value, 10) || 60;
+            }
+
+            function showJfaStatus(s) {
+                s = camel(s || {});
+                $('#bcJfaStatus').textContent = s.lastRun ? fmtDate(s.lastRun) + ' – ' + I18N.outcome(s) : I18N.outcome(s);
+            }
+
+            function loadJfaStatus() {
+                return call('GET', 'Bacheca/JfaGo').then(showJfaStatus, function () {});
+            }
+
+            $('#bcJfaSync').addEventListener('click', function () {
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    readJfa(cfg);
+                    return saveConfig(cfg);
+                }).then(function () {
+                    Dashboard.showLoadingMsg();
+                    return call('POST', 'Bacheca/JfaGo/Sync');
+                }).then(function (s) {
+                    Dashboard.hideLoadingMsg();
+                    showJfaStatus(s);
+                    toast(I18N.outcome(camel(s)));
+                    loadOverview();
+                }).catch(function (err) {
+                    Dashboard.hideLoadingMsg();
+                    toast(t('d.error', (err && err.message) || err));
+                });
+            });
+
+            $('#bcRegen').addEventListener('click', function () {
+                if (!confirm(t('d.confirmRegen'))) return;
+                var bytes = new Uint8Array(16);
+                crypto.getRandomValues(bytes);
+                var key = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+                ApiClient.getPluginConfiguration(pluginId).then(function (cfg) {
+                    cfg.WebhookKey = key;
+                    return saveConfig(cfg);
+                });
+            });
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                loadI18n().then(function () {
+                    translatePage();
+                    return Promise.all([loadConfig(), loadUsers().then(loadOverview)]);
+                }).then(function () { Dashboard.hideLoadingMsg(); }, function () { Dashboard.hideLoadingMsg(); });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

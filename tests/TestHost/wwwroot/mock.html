@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Jellyfin (mock)</title>
+<style>
+@font-face{font-family:'Material Icons';src:url(/material-icons.woff2) format('woff2')}
+.material-icons{font-family:'Material Icons';font-size:24px;line-height:1;font-style:normal;display:inline-block;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+body{margin:0;background:#101010;color:#fff;font-family:"Noto Sans",Arial,sans-serif}
+.skinHeader{display:flex;justify-content:space-between;align-items:center;height:3.5em;padding:0 .5em;background:#101010}
+.headerLeft{display:flex;align-items:center;gap:1em;font-size:1.2em}
+.headerRight{display:flex;align-items:center}
+.headerButton{background:none;border:0;color:#fff;padding:.5em;cursor:pointer;width:2.6em;height:2.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:inherit}
+.posters{display:flex;gap:12px;padding:2em 1em}.posters div{width:150px;height:225px;border-radius:6px;background:linear-gradient(135deg,#2c3e50,#4ca1af)}
+</style></head><body>
+<div class="skinHeader"><div class="headerLeft"><span class="material-icons">menu</span><b>Jellyfin</b></div>
+<div class="headerRight"><button class="headerButton headerSyncButton"><span class="material-icons">groups</span></button>
+<button class="headerButton headerCastButton"><span class="material-icons">cast</span></button>
+<button class="headerButton headerSearchButton"><span class="material-icons">search</span></button>
+<button class="headerButton headerUserButton"><span class="material-icons">person</span></button></div></div>
+<div class="posters"><div></div><div></div><div></div><div></div><div></div></div>
+<script>
+// Finto ApiClient con la stessa interfaccia di jellyfin-web
+window.ApiClient = { getCurrentUserId: () => new URLSearchParams(location.search).get('u') || '33333333-3333-3333-3333-333333333333',
+  accessToken: () => 'tok', getUrl: (p) => location.origin + '/' + p.replace(/^\//,''), serverAddress: () => location.origin };
+// Il test host autentica via X-Test-User: traduciamo l'header Authorization
+const of = window.fetch; window.fetch = (u, o={}) => { o.headers = Object.assign({}, o.headers, {'X-Test-User': ApiClient.getCurrentUserId()}); return of(u, o); };
+</script>
+<script src="/Bacheca/client.js" defer></script>
+</body></html>

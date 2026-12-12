@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Jellyfin 12 libreria (mock)</title>
+<style>
+body{margin:0;background:#141a2b;color:#fff;font-family:Inter,Arial,sans-serif}
+/* Header 12.x: <header> React/MUI fisso, z-index alto, niente .skinHeader/.headerRight */
+header{position:fixed;top:0;left:0;right:0;height:64px;z-index:1100;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#141a2b;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+header nav{display:flex;gap:24px;align-items:center}
+.MuiStack-root{display:flex;align-items:center;gap:4px}
+.MuiIconButton-root{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1e88e5;margin-left:8px}
+main{padding:96px 24px}.posters{display:flex;gap:12px}.posters div{width:150px;height:225px;border-radius:6px;background:linear-gradient(135deg,#2c3e50,#4ca1af)}
+</style></head><body>
+<header><nav><b>Jellyfin</b><span>Preferiti</span><span>Film</span><span>Serie TV</span></nav>
+<div class="MuiStack-root"><a class="MuiIconButton-root" href="#/syncplay">👥</a><a class="MuiIconButton-root" href="#/cast">📺</a>
+<button class="MuiIconButton-root" type="button" style="background:none;border:0">🔍</button><a href="#/mypreferencesmenu"><span class="avatar"></span></a></div></header>
+<main><div class="posters"><div></div><div></div><div></div><div></div></div></main>
+<script>
+window.ApiClient = { getCurrentUserId: () => new URLSearchParams(location.search).get('u') || '33333333-3333-3333-3333-333333333333',
+  accessToken: () => 'tok', getUrl: (p) => location.origin + '/' + p.replace(/^\//,''), serverAddress: () => location.origin };
+const of = window.fetch; window.fetch = (u, o={}) => { o.headers = Object.assign({}, o.headers, {'X-Test-User': ApiClient.getCurrentUserId()}); return of(u, o); };
+</script>
+<script src="/Bacheca/client.js" defer></script>
+</body></html>
