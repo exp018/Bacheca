@@ -55,7 +55,9 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     Esiti di webhook/jfa-go: `Outcome` (codice + testo inglese + valori), tradotti con le chiavi `r.*`. Log ed errori API in inglese.
     Controllo: `node tests/check_i18n.js` (`-v` stampa gli esempi). Mock con lingua: `mock12.html?lang=de`, `mockconfig.html?lang=de` (dashboard).
   - `Configuration/config.html` – pagina dashboard: nuovo annuncio, elenco con fissa/elimina e "letto da N", URL webhook, ultimi webhook, impostazioni.
-- `.github/workflows/release.yml` – build manuale (workflow_dispatch con versione) → release GitHub + aggiornamento `manifest.json` (script `scripts/update_manifest.py`, targetAbi `12.0.0.0`).
+- `.github/workflows/release.yml` – **automatica a ogni push su main**: controlla traduzioni e build; se la `<Version>` del .csproj (tre numeri) non è in
+  `manifest.json` crea la release `vX.Y.Z` e aggiorna il manifest (`scripts/update_manifest.py`, targetAbi `12.0.0.0`) con un commit del bot → poi serve `git pull`.
+  Le novità vengono dalla sezione `## X.Y.Z` di `CHANGELOG.md` (`scripts/changelog.py`): senza sezione la Action fallisce.
 - `README.md` (inglese, principale) e `README.it.md` (italiano): aggiornarli insieme.
 - `icon.png` – icona ufficiale (512×512). Catalogo: `imageUrl` in `manifest.json`, scritto dalla Action (`--image-url`).
   Installazione manuale: copiare `icon.png` nella cartella del plugin e mettere `"imagePath": "icon.png"` in `meta.json`.
@@ -70,8 +72,7 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
   0 errori, 0 avvisi, output = solo `Jellyfin.Plugin.Bacheca.dll`. Il `nuget.config` nella root aggiunge nuget.org (sull'SDK appena installato non c'era nessuna sorgente).
 - ✅ In uso sul Jellyfin 12.4 dell'utente con installazione manuale: campanella, webhook di Seerr e Maintainerr.
 - Ancora da provare sul server reale: avvisi jfa-go, annunci riservati visti da un utente non admin, la 1.1.6 sulla TV, la 1.2.0 multilingua.
-- Cartella pronta per GitHub (`.gitignore`, `.gitattributes`, workflow, README). Da fare: creare il repo **pubblico** `exp018/Bacheca`,
-  lanciare la Action (mai eseguita finora).
+- Repo: https://github.com/exp018/Bacheca (per Jellyfin deve essere pubblica). Autore dei commit: `exp018`, mai l'email personale dell'utente.
 
 ## Comandi utili
 ```bash

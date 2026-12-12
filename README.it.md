@@ -42,11 +42,14 @@ Durante la riproduzione dei video è nascosta.
 ## 2. Compilare e pubblicare una versione
 
 ```bash
-dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out -p:Version=1.2.0.0
+dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
 ```
 
-Serve l'SDK .NET 10. Per pubblicare: **Actions → Pubblica versione → Run workflow**, scrivi la versione (es. `1.2.0`) e le novità.
-GitHub compila il plugin, crea la release e aggiorna `manifest.json`. Il repository deve essere **pubblico**, altrimenti Jellyfin non può leggere il manifest.
+Serve l'SDK .NET 10.
+
+La pubblicazione è **automatica**: cambia `<Version>` nel [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), aggiungi la sezione di quella versione in [`CHANGELOG.md`](CHANGELOG.md) e fai push su `main`.
+GitHub compila il plugin, crea la release e aggiorna `manifest.json`. Se la versione non cambia, il codice viene solo compilato e controllato.
+Il repository deve essere **pubblico**, altrimenti Jellyfin non può leggere il manifest.
 
 ## 3. Collega Seerr e Maintainerr
 

@@ -41,11 +41,14 @@ The bell appears in clients that use the server's web interface (browsers and so
 ## 2. Build and release
 
 ```bash
-dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out -p:Version=1.2.0.0
+dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
 ```
 
-The .NET 10 SDK is required. To publish a release, go to **Actions → Pubblica versione → Run workflow** and enter the version (e.g. `1.2.0`) and the changelog.
-GitHub builds the plugin, creates the release and updates `manifest.json`. The repository must be **public**, otherwise Jellyfin cannot read the manifest.
+The .NET 10 SDK is required.
+
+Releases are **automatic**: change `<Version>` in the [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), add a section for that version to [`CHANGELOG.md`](CHANGELOG.md) and push to `main`.
+GitHub builds the plugin, creates the release and updates `manifest.json`. Pushes that do not change the version are only built and checked.
+The repository must be **public**, otherwise Jellyfin cannot read the manifest.
 
 ## 3. Connect Seerr, Maintainerr and jfa-go
 

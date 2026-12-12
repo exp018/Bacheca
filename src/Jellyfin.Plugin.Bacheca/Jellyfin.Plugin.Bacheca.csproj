@@ -8,8 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <!-- Sovrascritto dalla GitHub Action con /p:Version=x.y.z.0 -->
-    <Version>1.0.0.0</Version>
+    <!-- Tre numeri. Cambiandola e facendo push su main la GitHub Action pubblica la nuova versione -->
+    <Version>1.2.0</Version>
     <!-- Versione dei pacchetti Jellyfin con cui compilare (ABI 12.x) -->
     <JellyfinVersion Condition=" '$(JellyfinVersion)' == '' ">12.0.0</JellyfinVersion>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
