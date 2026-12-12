@@ -6,6 +6,16 @@
     "overview": "Announcements and notifications for your users, right inside Jellyfin",
     "owner": "exp018",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.2.0.0",
+        "changelog": "First public release.\n\n- Bell with announcements in the Jellyfin web interface, with read/unread state for each user\n- Announcements for everyone, for administrators only or for selected users\n- Automatic notifications from Seerr and Maintainerr, account expiry reminders from jfa-go, generic webhook\n- Follows the language chosen in Jellyfin: English, Italian, Spanish, French, German and Portuguese",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/exp018/Bacheca/releases/download/v1.2.0/bacheca_1.2.0.zip",
+        "checksum": "7f206f59f79cc8b77ac78e3bbdc280d4",
+        "timestamp": "2026-12-12T13:35:38Z"
+      }
+    ],
+    "imageUrl": "https://raw.githubusercontent.com/exp018/Bacheca/main/icon.png"
   }
 ]
