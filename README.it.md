@@ -4,27 +4,13 @@
 
 [English](README.md) | **Italiano**
 
-![Anteprima](anteprima.png)
+Una campanella con annunci e notifiche automatiche, direttamente nell'interfaccia web di Jellyfin.
 
-Aggiunge una **campanella** in alto nell'interfaccia di Jellyfin, accanto alla ricerca, con:
-
-- **annunci scritti da te** dalla dashboard (es. "🧩 Aggiunto il plugin JellyClip"), anche fissati in cima, per tutti, per i soli amministratori o per utenti scelti;
-- **notifiche automatiche da Seerr**: "🎬 Nuovo film disponibile – «Dune: Part Two» è appena stato aggiunto";
-- **notifiche automatiche da Maintainerr**: "🗑️ In eliminazione – «Interstellar» è stato aggiunto alla collezione «Film in eliminazione». Verrà rimosso tra 30 giorni";
-- **avvisi di scadenza dell'account da jfa-go**, visibili solo all'utente interessato;
-- un **webhook generico** per i tuoi script.
-
-Ogni utente ha il suo stato letto/non letto, un badge rosso con il numero di annunci nuovi, e cliccando un annuncio si apre la scheda del film (quando è in libreria).
-
-**Lingue:** campanella, messaggi automatici e pagina della dashboard seguono la lingua che ogni utente ha scelto in Jellyfin: italiano, inglese, spagnolo, francese, tedesco e portoghese. Per le altre lingue si usa l'inglese. Gli annunci scritti da te restano come li hai scritti.
+## Installazione
 
 Requisiti: **Jellyfin 12.x**. Non servono altri plugin e non viene modificato nessun file della web UI, quindi funziona anche in Docker.
 La campanella si vede sui client che usano l'interfaccia web del server (browser e alcune app), non sulle app native.
 Durante la riproduzione dei video è nascosta.
-
----
-
-## 1. Installa in Jellyfin
 
 **Dal repository dei plugin**
 
@@ -39,19 +25,23 @@ Durante la riproduzione dei video è nascosta.
    (es. `/config/data/plugins` nell'immagine linuxserver).
 2. Togli l'eventuale cartella della versione precedente e riavvia Jellyfin.
 
-## 2. Compilare e pubblicare una versione
+## Funzioni
 
-```bash
-dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
-```
+![Anteprima](anteprima.png)
 
-Serve l'SDK .NET 10.
+Aggiunge una **campanella** in alto nell'interfaccia di Jellyfin, accanto alla ricerca, con:
 
-La pubblicazione è **automatica**: cambia `<Version>` nel [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), aggiungi la sezione di quella versione in [`CHANGELOG.md`](CHANGELOG.md) e fai push su `main`.
-GitHub compila il plugin, crea la release e aggiorna `manifest.json`. Se la versione non cambia, il codice viene solo compilato e controllato.
-Il repository deve essere **pubblico**, altrimenti Jellyfin non può leggere il manifest.
+- **annunci scritti da te** dalla dashboard (es. "🧩 Aggiunto il plugin JellyClip"), anche fissati in cima, per tutti, per i soli amministratori o per utenti scelti;
+- **notifiche automatiche da Seerr**: "🎬 Nuovo film disponibile – «Dune: Part Two» è appena stato aggiunto";
+- **notifiche automatiche da Maintainerr**: "🗑️ In eliminazione – «Interstellar» è stato aggiunto alla collezione «Film in eliminazione». Verrà rimosso tra 30 giorni";
+- **avvisi di scadenza dell'account da jfa-go**, visibili solo all'utente interessato;
+- un **webhook generico** per i tuoi script.
 
-## 3. Collega Seerr e Maintainerr
+Ogni utente ha il suo stato letto/non letto, un badge rosso con il numero di annunci nuovi, e cliccando un annuncio si apre la scheda del film (quando è in libreria).
+
+**Lingue:** campanella, messaggi automatici e pagina della dashboard seguono la lingua che ogni utente ha scelto in Jellyfin: italiano, inglese, spagnolo, francese, tedesco e portoghese. Per le altre lingue si usa l'inglese. Gli annunci scritti da te restano come li hai scritti.
+
+## Collega Seerr e Maintainerr
 
 Apri **Dashboard → Bacheca**: nella sezione "Collegamento con Seerr e Maintainerr" trovi gli indirizzi già pronti con la chiave segreta (clicca per copiarli).
 
@@ -109,6 +99,18 @@ Gli annunci non fissati si cancellano dopo 60 giorni e ne vengono conservati al 
 - **La campanella non compare**: riavvia Jellyfin e ricarica la pagina con F5 (sulla TV chiudi e riapri l'app). Nei log cerca `[Bacheca]`.
 - **La build su GitHub fallisce**: apri il job in Actions e copia l'errore.
 - **Il webhook non arriva**: guarda "Ultimi webhook ricevuti" nella dashboard del plugin e i log di Jellyfin (cerca `[Bacheca]`).
+
+## Compilare e pubblicare una versione
+
+```bash
+dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
+```
+
+Serve l'SDK .NET 10.
+
+La pubblicazione è **automatica**: cambia `<Version>` nel [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), aggiungi la sezione di quella versione in [`CHANGELOG.md`](CHANGELOG.md) e fai push su `main`.
+GitHub compila il plugin, crea la release e aggiorna `manifest.json`. Se la versione non cambia, il codice viene solo compilato e controllato.
+Il repository deve essere **pubblico**, altrimenti Jellyfin non può leggere il manifest.
 
 ## Traduzioni
 

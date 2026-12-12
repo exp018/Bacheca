@@ -4,26 +4,12 @@
 
 **English** | [Italiano](README.it.md)
 
-![Preview](anteprima.png)
+A bell with announcements and automatic notifications, right in the Jellyfin web interface.
 
-*Bacheca* is Italian for "notice board". It adds a **bell** to the top bar of the Jellyfin web interface, next to the search button, with:
-
-- **announcements you write** from the dashboard (e.g. "🧩 JellyClip plugin added"), optionally pinned to the top, for everyone, for administrators only or for selected users;
-- **automatic notifications from Seerr** when a requested movie or show becomes available;
-- **automatic notifications from Maintainerr** when a title is scheduled for deletion or is about to be removed;
-- **account expiry reminders from jfa-go**, visible only to the user concerned;
-- a **generic webhook** for your own scripts.
-
-Each user has their own read/unread state and a red badge with the number of new announcements. Clicking an announcement opens the title's page when it is in the library.
-
-**Languages:** the bell, the automatic messages and the dashboard page follow the display language each user has chosen in Jellyfin: English, Italian, Spanish, French, German and Portuguese. Any other language falls back to English. Announcements you write yourself are shown as written.
+## Installation
 
 **Requirements:** Jellyfin 12.x. No other plugins are needed and no web UI files are modified, so it also works in Docker.
 The bell appears in clients that use the server's web interface (browsers and some apps), not in native apps. It is hidden during video playback.
-
----
-
-## 1. Install in Jellyfin
 
 **From the plugin repository**
 
@@ -38,19 +24,23 @@ The bell appears in clients that use the server's web interface (browsers and so
    (e.g. `/config/data/plugins` in the linuxserver image).
 2. Remove the folder of the previous version, if any, and restart Jellyfin.
 
-## 2. Build and release
+## Features
 
-```bash
-dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
-```
+![Preview](anteprima.png)
 
-The .NET 10 SDK is required.
+*Bacheca* is Italian for "notice board". It adds a **bell** to the top bar of the Jellyfin web interface, next to the search button, with:
 
-Releases are **automatic**: change `<Version>` in the [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), add a section for that version to [`CHANGELOG.md`](CHANGELOG.md) and push to `main`.
-GitHub builds the plugin, creates the release and updates `manifest.json`. Pushes that do not change the version are only built and checked.
-The repository must be **public**, otherwise Jellyfin cannot read the manifest.
+- **announcements you write** from the dashboard (e.g. "🧩 JellyClip plugin added"), optionally pinned to the top, for everyone, for administrators only or for selected users;
+- **automatic notifications from Seerr** when a requested movie or show becomes available;
+- **automatic notifications from Maintainerr** when a title is scheduled for deletion or is about to be removed;
+- **account expiry reminders from jfa-go**, visible only to the user concerned;
+- a **generic webhook** for your own scripts.
 
-## 3. Connect Seerr, Maintainerr and jfa-go
+Each user has their own read/unread state and a red badge with the number of new announcements. Clicking an announcement opens the title's page when it is in the library.
+
+**Languages:** the bell, the automatic messages and the dashboard page follow the display language each user has chosen in Jellyfin: English, Italian, Spanish, French, German and Portuguese. Any other language falls back to English. Announcements you write yourself are shown as written.
+
+## Connect Seerr, Maintainerr and jfa-go
 
 Open **Dashboard → Bacheca**: the webhook URLs, including the secret key, are in the "Connect Seerr and Maintainerr" section (click to copy).
 
@@ -108,6 +98,18 @@ Unpinned announcements are deleted after 60 days and at most 200 are kept; both 
 - **The bell does not appear**: restart Jellyfin and reload the page with F5 (on a TV, close and reopen the app). Look for `[Bacheca]` in the logs.
 - **The GitHub build fails**: open the job in Actions and check the error.
 - **A webhook does not arrive**: check "Latest webhooks received" in the plugin's dashboard page and the Jellyfin logs (search for `[Bacheca]`).
+
+## Build and release
+
+```bash
+dotnet publish src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj -c Release -o out
+```
+
+The .NET 10 SDK is required.
+
+Releases are **automatic**: change `<Version>` in the [`.csproj`](src/Jellyfin.Plugin.Bacheca/Jellyfin.Plugin.Bacheca.csproj), add a section for that version to [`CHANGELOG.md`](CHANGELOG.md) and push to `main`.
+GitHub builds the plugin, creates the release and updates `manifest.json`. Pushes that do not change the version are only built and checked.
+The repository must be **public**, otherwise Jellyfin cannot read the manifest.
 
 ## Translations
 
