@@ -2,6 +2,10 @@
 
 The section of each version becomes the text of the GitHub release and of the Jellyfin catalog.
 
+## 1.2.1
+
+- Fixed: with the File Transformation plugin installed, the login page and the movie/show pages stayed empty. Bacheca now changes only the main page of the web interface and no longer uses File Transformation.
+
 ## 1.2.0
 
 First public release.

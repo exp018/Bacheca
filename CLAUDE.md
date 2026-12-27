@@ -36,7 +36,9 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     davanti alla pipeline che aggiunge `<script plugin="Bacheca" src="../Bacheca/client.js?v=VERSIONE" defer>` a `/web/` e `/web/index.html`
     mentre vengono serviti (toglie Accept-Encoding/ETag). Sul server dell'utente la web UI in Docker è in sola lettura e File Transformation
     non c'è: con la 1.0/1.1.0 (solo File Transformation o modifica di index.html su disco) **la campanella non compariva**.
-    `WebInjection` registra comunque anche File Transformation se presente (il marcatore evita lo script doppio) e ripulisce index.html su disco.
+    ⚠️ **Non registrarsi in File Transformation**: il suo filtro è una regex e `index.html` prendeva anche i 17 `*-index-html.*.chunk.js` di Jellyfin Web
+    (la 1.2.0 rompeva login e schede dei titoli appena File Transformation era installato). Basta il middleware, che convive con File Transformation.
+    `InsertScript` non tocca contenuti senza `</body>`. `WebInjection` ripulisce index.html su disco.
   - `Web/client.js` – campanella: in Jellyfin **12.4 l'header è nuovo** (`<header>` React, niente `.headerRight`/`.headerUserButton`, z-index alto):
     si aggancia **subito prima** del primo **a/button dentro `header, .MuiAppBar-root, .skinHeader`** visibile nei 100px in alto tra: ricerca
     (`a[href^="#/search"]` – nelle librerie è `#/search?parentId=…`, `aria-label="Cerca"`), menu utente (`button[aria-controls="app-user-menu"]`),
