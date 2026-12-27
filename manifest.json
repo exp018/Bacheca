@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.1.0",
+        "changelog": "- Fixed: with the File Transformation plugin installed, the login page and the movie/show pages stayed empty. Bacheca now changes only the main page of the web interface and no longer uses File Transformation.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/exp018/Bacheca/releases/download/v1.2.1/bacheca_1.2.1.zip",
+        "checksum": "9051c8d60437b40d0fa29b651b5e1476",
+        "timestamp": "2026-12-27T16:47:22Z"
+      },
+      {
         "version": "1.2.0.0",
         "changelog": "First public release.\n\n- Bell with announcements in the Jellyfin web interface, with read/unread state for each user\n- Announcements for everyone, for administrators only or for selected users\n- Automatic notifications from Seerr and Maintainerr, account expiry reminders from jfa-go, generic webhook\n- Follows the language chosen in Jellyfin: English, Italian, Spanish, French, German and Portuguese",
         "targetAbi": "12.0.0.0",
