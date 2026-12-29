@@ -32,10 +32,16 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     per ogni utente non disabilitato con `expiry` (unix) crea un avviso fissato solo per lui alla soglia più stretta (default 7,3,1 giorni).
     `AnnouncementStore.SyncJfaGo` toglie gli avvisi se la scadenza cambia (rinnovo) e ricorda le soglie già inviate (`JfaGoSent`).
     Endpoint admin `GET /Bacheca/JfaGo` (stato) e `POST /Bacheca/JfaGo/Sync` (controlla ora).
+  - `Services/TvNotifier.cs` – avvisi a schermo per le app senza campanella (Android TV): `ISessionManager.SendMessageCommand`, tutto in `Text`,
+    `Header` vuoto e sempre `TimeoutMs` (senza, i client web aprono una finestra). Mai in riproduzione, dopo 16 s di TV ferma (la chat aspetta 10 s).
+    Ogni annuncio al massimo 2 volte per TV (`StoreData.TvMarks`, regole in `AnnouncementStore.GetTvBatch`). `WebClients.cs` = dispositivi con la campanella
+    attiva, esclusi; in modalità TV il client chiama `GET /Bacheca?tv=true` e non viene escluso. `TvText.cs` prende i testi da `Web/i18n.js` incorporato
+    (lingua del server): le voci lì devono restare nel formato `'chiave': 'testo'`.
+    Prova: `node tests/tv-test.mjs http://127.0.0.1:PORTA` su un Jellyfin **nuovo** (~3 minuti). Il TestHost non compila `TvNotifier`.
   - `Services/ScriptInjectionMiddleware.cs` + `WebInjection.cs` – **metodo principale** (come JellyClip): un `IStartupFilter` mette un middleware
     davanti alla pipeline che aggiunge `<script plugin="Bacheca" src="../Bacheca/client.js?v=VERSIONE" defer>` a `/web/` e `/web/index.html`
     mentre vengono serviti (toglie Accept-Encoding/ETag). Sul server dell'utente la web UI in Docker è in sola lettura e File Transformation
-    non c'è: con la 1.0/1.1.0 (solo File Transformation o modifica di index.html su disco) **la campanella non compariva**.
+    all'inizio non c'era (dal 12/2026 c'è, lo usa EditorsChoice): con la 1.0/1.1.0 (solo File Transformation o modifica di index.html su disco) **la campanella non compariva**.
     ⚠️ **Non registrarsi in File Transformation**: il suo filtro è una regex e `index.html` prendeva anche i 17 `*-index-html.*.chunk.js` di Jellyfin Web
     (la 1.2.0 rompeva login e schede dei titoli appena File Transformation era installato). Basta il middleware, che convive con File Transformation.
     `InsertScript` non tocca contenuti senza `</body>`. `WebInjection` ripulisce index.html su disco.
@@ -50,6 +56,8 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
    
     badge, pannello, tema chiaro/scuro, polling 2 min, usa `window.ApiClient` e header `Authorization: MediaBrowser Token="..."`.
     Le risposte API sono PascalCase → il client le normalizza in camelCase.
+    Messaggi della chat (plugin jellyfin-helpdesk ≥ 1.5, facoltativo): letti da `window.JellyfinHelpdesk` (`unread`, `open(id)`, `read(id)`) + evento
+    `helpdesk:change`. La chat a sua volta controlla `window.__bachecaLoaded` per attivarsi in modalità TV: non rinominarlo.
   - `Web/i18n.js` – **traduzioni** (en, it, es, fr, de, pt; riserva inglese) per campanella e dashboard. Lingua = `<html lang>`, che la web UI imposta
     secondo le preferenze dell'utente (il client si aggiorna se cambia). `/Bacheca/client.js` serve i18n.js + client.js; `/Bacheca/i18n.js` solo le traduzioni.
     Gli annunci automatici salvano i **dati** in `Announcement.Auto` (`AutoContent`: Key, Titles, Days, Expiry…) e il testo lo compone il client;
@@ -75,6 +83,16 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
 - ✅ In uso sul Jellyfin 12.4 dell'utente con installazione manuale: campanella, webhook di Seerr e Maintainerr.
 - Ancora da provare sul server reale: avvisi jfa-go, annunci riservati visti da un utente non admin, la 1.1.6 sulla TV, la 1.2.0 multilingua.
 - Repo: https://github.com/exp018/Bacheca (per Jellyfin deve essere pubblica). Autore dei commit: `exp018`, mai l'email personale dell'utente.
+
+## Controllo a ogni aggiornamento (richiesto dall'utente)
+Ogni versione va controllata anche sul **server principale** dell'utente, per evitare conflitti con altri plugin. L'indirizzo non va scritto
+in questa repo (è pubblica): se non è nella memoria, chiederlo. Solo letture: installazione, riavvio e impostazioni li fa l'utente.
+1. **Prima di pubblicare**: in `/web/` guardare quali altri plugin aggiungono script (oggi JellyClip ed EditorsChoice, con File Transformation)
+   e provare in locale la nuova versione insieme a loro, con `index.html` e i chunk veri scaricati dal server.
+2. **Dopo che l'utente ha installato e riavviato**: `/web/` e `/web/index.html` contengono il tag di Bacheca una volta sola, con la versione nuova,
+   e ancora i tag degli altri plugin; `/Bacheca/client.js` risponde 200 ed è JavaScript valido; i chunk `*-index-html.*.chunk.js`
+   non contengono `plugin="Bacheca"` e passano `node --check`.
+3. Chiedere all'utente di guardare ciò che da fuori non si vede: login in incognito, scheda di un film e di una serie, campanella, player, console.
 
 ## Comandi utili
 ```bash

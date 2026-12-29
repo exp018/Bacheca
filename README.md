@@ -9,7 +9,7 @@ A bell with announcements and automatic notifications, right in the Jellyfin web
 ## Installation
 
 **Requirements:** Jellyfin 12.x. No other plugins are needed and no web UI files are modified, so it also works in Docker.
-The bell appears in clients that use the server's web interface (browsers and some apps), not in native apps. It is hidden during video playback.
+The bell appears in clients that use the server's web interface (browsers and some apps). Native TV apps show short notices instead (see [TV apps](#tv-apps)). The bell is hidden during video playback.
 
 **From the plugin repository**
 
@@ -39,6 +39,22 @@ The bell appears in clients that use the server's web interface (browsers and so
 Each user has their own read/unread state and a red badge with the number of new announcements. Clicking an announcement opens the title's page when it is in the library.
 
 **Languages:** the bell, the automatic messages and the dashboard page follow the display language each user has chosen in Jellyfin: English, Italian, Spanish, French, German and Portuguese. Any other language falls back to English. Announcements you write yourself are shown as written.
+
+### TV apps
+
+Native apps such as Android TV cannot show the bell, so Bacheca briefly displays unread announcements on the screen:
+
+- never during playback: announcements wait until the video ends or the app is next opened;
+- each one is shown at most twice, because a notice lasts only a few seconds; several announcements become a single summary;
+- a TV seen for the first time only gets the announcements of the last 7 days;
+- the text is in the server's language, since the user's own language is only known to the web interface.
+
+It works with apps that accept messages from the server, such as Android TV / Fire TV, LG webOS and Samsung Tizen. Roku and Swiftfin (Apple TV) do not.
+You can turn it off in **Dashboard → Bacheca → Settings → TV**.
+
+### Chat messages
+
+If [jellyfin-helpdesk](https://github.com/exp018/jellyfin-helpdesk) 1.5 or later is installed, its unread messages appear in the bell too. Clicking them opens the chat; in TV layout, where the chat is hidden, you read them right there.
 
 ## Connect Seerr, Maintainerr and jfa-go
 

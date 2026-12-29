@@ -26,30 +26,39 @@ namespace Jellyfin.Plugin.Bacheca.Api;
 public class BachecaController : ControllerBase
 {
     private const string UserIdClaim = "Jellyfin-UserId";
+    private const string DeviceIdClaim = "Jellyfin-DeviceId";
 
     private readonly AnnouncementStore _store;
     private readonly IAuthorizationService _authorization;
     private readonly JfaGoSync _jfaGo;
+    private readonly WebClients _webClients;
     private readonly ILogger<BachecaController> _logger;
 
-    public BachecaController(AnnouncementStore store, IAuthorizationService authorization, JfaGoSync jfaGo, ILogger<BachecaController> logger)
+    public BachecaController(AnnouncementStore store, IAuthorizationService authorization, JfaGoSync jfaGo, WebClients webClients, ILogger<BachecaController> logger)
     {
         _store = store;
         _authorization = authorization;
         _jfaGo = jfaGo;
+        _webClients = webClients;
         _logger = logger;
     }
 
     // ------------------------------------------------------------ Utenti
 
+    /// <param name="tv">True dall'interfaccia web in modalità TV: lì gli avvisi a schermo servono comunque.</param>
     [HttpGet]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
-    public async Task<ActionResult> GetMine()
+    public async Task<ActionResult> GetMine([FromQuery] bool tv = false)
     {
         if (!TryGetUserId(out var userId))
         {
             return Unauthorized();
+        }
+
+        if (!tv)
+        {
+            _webClients.Touch(User.Claims.FirstOrDefault(c => c.Type == DeviceIdClaim)?.Value);
         }
 
         var items = _store.GetForUser(userId, await IsAdminAsync().ConfigureAwait(false));

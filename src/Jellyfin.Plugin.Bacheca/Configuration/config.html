@@ -123,6 +123,9 @@
                 </div>
                 <div class="bc-muted" style="margin-bottom:.6em"><span data-t="d.jfaLast">Last check:</span> <span id="bcJfaStatus">–</span></div>
                 <button is="emby-button" type="button" id="bcJfaSync" class="raised"><span data-t="d.jfaNow">Save and check now</span></button>
+                <h3 data-t="d.tv">TV</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription"><label><input is="emby-checkbox" type="checkbox" id="TvNotices" /><span data-t="d.sTv">📺 Show announcements on TV apps too</span></label>
+                    <div class="fieldDescription checkboxFieldDescription" data-t="d.tvHelp">A short on-screen notice for apps without the bell, such as Android TV. Never during playback.</div></div>
                 <h3 data-t="d.cleanup">Cleanup</h3>
                 <div class="inputContainer">
                     <input is="emby-input" type="number" id="RetentionDays" min="1" max="3650" data-t-label="d.retention" label="Delete unpinned announcements after (days)" />
@@ -139,7 +142,7 @@
         (function () {
             var pluginId = 'ec0cbbdf-34b0-4f5f-a488-0f284dc0752e';
             var page = document.querySelector('#BachecaConfigPage');
-            var checkboxes = ['SeerrMediaAvailable', 'MaintainerrAddedToCollection', 'MaintainerrAboutToBeHandled', 'MaintainerrHandled', 'MaintainerrRemovedFromCollection', 'JfaGoEnabled'];
+            var checkboxes = ['SeerrMediaAvailable', 'MaintainerrAddedToCollection', 'MaintainerrAboutToBeHandled', 'MaintainerrHandled', 'MaintainerrRemovedFromCollection', 'JfaGoEnabled', 'TvNotices'];
             var jfaTexts = ['JfaGoUrl', 'JfaGoUsername', 'JfaGoPassword', 'JfaGoReminderDays', 'JfaGoLink'];
             var currentConfig = null;
 

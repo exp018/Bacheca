@@ -14,6 +14,10 @@ public class ServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<AnnouncementStore>();
+        serviceCollection.AddSingleton<WebClients>();
+#if !TESTHOST
+        serviceCollection.AddHostedService<TvNotifier>();
+#endif
         serviceCollection.AddHostedService<WebInjection>();
         serviceCollection.AddTransient<IStartupFilter, ScriptInjectionStartupFilter>();
         serviceCollection.AddSingleton<JfaGoSync>();

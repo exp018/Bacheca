@@ -45,6 +45,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Ogni quanti minuti leggere le scadenze da jfa-go.</summary>
     public int JfaGoIntervalMinutes { get; set; } = 60;
 
+    /// <summary>Mostra gli annunci anche sulle app senza la campanella, come Android TV.</summary>
+    public bool TvNotices { get; set; } = true;
+
     /// <summary>Gli annunci non fissati più vecchi di questi giorni vengono cancellati.</summary>
     public int RetentionDays { get; set; } = 60;
 

@@ -126,7 +126,29 @@ public class StoreData
 
     /// <summary>Promemoria jfa-go già inviati: "utente:scadenza:giorni".</summary>
     public HashSet<string> JfaGoSent { get; set; } = new();
+
+    /// <summary>Avvisi già mostrati sulle TV: "utente:dispositivo".</summary>
+    public Dictionary<string, TvMark> TvMarks { get; set; } = new();
 }
+
+/// <summary>
+/// Fin dove una TV ha già mostrato gli annunci di un utente.
+/// </summary>
+public class TvMark
+{
+    /// <summary>Data dell'annuncio più recente già mostrato.</summary>
+    public DateTime Newest { get; set; }
+
+    /// <summary>Gli annunci dopo questa data vengono mostrati ancora una volta alla prossima apertura dell'app.</summary>
+    public DateTime? RepeatFrom { get; set; }
+
+    public DateTime ShownAt { get; set; }
+}
+
+/// <summary>
+/// Annunci da mostrare insieme su una TV e il segno da salvare dopo averli mostrati.
+/// </summary>
+public record TvBatch(IReadOnlyList<Announcement> Items, TvMark Mark);
 
 /// <summary>
 /// Un promemoria di scadenza calcolato da jfa-go, da consegnare a un solo utente.

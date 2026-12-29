@@ -283,6 +283,61 @@ public class AnnouncementStore
         }
     }
 
+    /// <summary>
+    /// Annunci non letti da mostrare ora su una TV, o null. Ognuno compare due volte al massimo: quando arriva
+    /// (o alla prima apertura dell'app) e all'apertura successiva, perché l'avviso dura pochi secondi.
+    /// </summary>
+    public TvBatch? GetTvBatch(Guid userId, bool isAdmin, string deviceId, bool justOpened)
+    {
+        lock (_lock)
+        {
+            var now = DateTime.UtcNow;
+            // Una TV mai vista non deve mostrare tutto l'archivio.
+            var mark = Data.TvMarks.GetValueOrDefault(TvKey(userId, deviceId)) ?? new TvMark { Newest = now.AddDays(-7) };
+            if (!justOpened && now - mark.ShownAt < TimeSpan.FromMinutes(10))
+            {
+                return null; // Tanti titoli aggiunti di fila diventano un solo avviso.
+            }
+
+            var repeating = justOpened && mark.RepeatFrom is not null && now - mark.ShownAt >= TimeSpan.FromMinutes(30);
+            var from = repeating ? mark.RepeatFrom!.Value : mark.Newest;
+            Data.ReadBy.TryGetValue(userId.ToString("N"), out var read);
+            var items = Data.Announcements
+                .Where(a => a.CreatedAt > from && a.IsVisibleTo(userId, isAdmin) && !(read?.Contains(a.Id) ?? false))
+                .OrderByDescending(a => a.CreatedAt)
+                .ToList();
+            if (items.Count == 0)
+            {
+                return null;
+            }
+
+            var hasNew = items[0].CreatedAt > mark.Newest;
+            return new TvBatch(items, new TvMark
+            {
+                Newest = hasNew ? items[0].CreatedAt : mark.Newest,
+                RepeatFrom = !hasNew ? null : repeating ? mark.Newest : mark.RepeatFrom ?? mark.Newest,
+                ShownAt = now
+            });
+        }
+    }
+
+    public void SaveTvMark(Guid userId, string deviceId, TvMark mark)
+    {
+        lock (_lock)
+        {
+            Data.TvMarks[TvKey(userId, deviceId)] = mark;
+            var limit = DateTime.UtcNow.AddDays(-180);
+            foreach (var old in Data.TvMarks.Where(m => m.Value.ShownAt < limit).Select(m => m.Key).ToList())
+            {
+                Data.TvMarks.Remove(old);
+            }
+
+            Save();
+        }
+    }
+
+    private static string TvKey(Guid userId, string deviceId) => $"{userId:N}:{deviceId}";
+
     public void LogWebhook(string source, string type, Outcome result)
     {
         lock (_lock)

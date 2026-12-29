@@ -9,7 +9,7 @@ Una campanella con annunci e notifiche automatiche, direttamente nell'interfacci
 ## Installazione
 
 Requisiti: **Jellyfin 12.x**. Non servono altri plugin e non viene modificato nessun file della web UI, quindi funziona anche in Docker.
-La campanella si vede sui client che usano l'interfaccia web del server (browser e alcune app), non sulle app native.
+La campanella si vede sui client che usano l'interfaccia web del server (browser e alcune app). Le app native per TV mostrano invece brevi avvisi (vedi [App per TV](#app-per-tv)).
 Durante la riproduzione dei video è nascosta.
 
 **Dal repository dei plugin**
@@ -40,6 +40,22 @@ Aggiunge una **campanella** in alto nell'interfaccia di Jellyfin, accanto alla r
 Ogni utente ha il suo stato letto/non letto, un badge rosso con il numero di annunci nuovi, e cliccando un annuncio si apre la scheda del film (quando è in libreria).
 
 **Lingue:** campanella, messaggi automatici e pagina della dashboard seguono la lingua che ogni utente ha scelto in Jellyfin: italiano, inglese, spagnolo, francese, tedesco e portoghese. Per le altre lingue si usa l'inglese. Gli annunci scritti da te restano come li hai scritti.
+
+### App per TV
+
+Le app native come Android TV non possono mostrare la campanella, quindi Bacheca fa comparire per qualche secondo gli annunci non letti sullo schermo:
+
+- mai durante la riproduzione: gli annunci aspettano la fine del video o la prossima apertura dell'app;
+- ognuno compare al massimo due volte, perché l'avviso dura pochi secondi; più annunci diventano un solo riepilogo;
+- una TV vista per la prima volta riceve solo gli annunci degli ultimi 7 giorni;
+- il testo è nella lingua del server, perché quella dell'utente la conosce solo l'interfaccia web.
+
+Funziona con le app che accettano messaggi dal server, come Android TV / Fire TV, LG webOS e Samsung Tizen. Roku e Swiftfin (Apple TV) no.
+Si può disattivare in **Dashboard → Bacheca → Impostazioni → TV**.
+
+### Messaggi della chat
+
+Se è installato [jellyfin-helpdesk](https://github.com/exp018/jellyfin-helpdesk) 1.5 o successivo, i suoi messaggi non letti compaiono anche nella campanella. Cliccandoli si apre la chat; in modalità TV, dove la chat è nascosta, si leggono direttamente lì.
 
 ## Collega Seerr e Maintainerr
 

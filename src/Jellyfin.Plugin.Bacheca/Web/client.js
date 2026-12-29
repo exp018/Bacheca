@@ -169,6 +169,7 @@
             '.bacheca-readall:hover{background:rgba(0,164,220,.12)}' +
             '.bacheca-list{overflow-y:auto;flex:1}' +
             '.bacheca-item{display:flex;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(127,127,127,.12);position:relative}' +
+            '.bacheca-item:focus{outline:2px solid #00a4dc;outline-offset:-2px}' +
             '.bacheca-item:hover{background:rgba(127,127,127,.1)}' +
             '.bacheca-item.unread{background:rgba(0,164,220,.08)}' +
             '.bacheca-item.unread:before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#00a4dc}' +
@@ -185,6 +186,20 @@
         s.textContent = css;
         document.head.appendChild(s);
     }
+
+    // ------------------------------------------------------------ chat (plugin jellyfin-helpdesk, se installato)
+
+    // La chat pubblica i messaggi non letti in window.JellyfinHelpdesk e avvisa con l'evento 'helpdesk:change'.
+    function chats() {
+        var h = window.JellyfinHelpdesk;
+        return (h && h.unread) || [];
+    }
+
+    function chatCount() {
+        return chats().reduce(function (n, c) { return n + c.count; }, 0);
+    }
+
+    function isTv() { return document.documentElement.classList.contains('layout-tv'); }
 
     // ------------------------------------------------------------ bottone
 
@@ -252,13 +267,20 @@
 
     function renderBadge() {
         if (!els.badge) return;
-        var n = state.unread;
+        var n = state.unread + chatCount();
         els.badge.hidden = n <= 0;
         els.badge.textContent = n > 99 ? '99+' : String(n);
         els.btn.title = n > 0 ? t('unreadTitle', n) : t('announcements');
         els.btn.setAttribute('aria-label', els.btn.title);
         var svg = n > 0 ? ICON_BELL_ACTIVE : ICON_BELL;
         if (els.icon.innerHTML !== svg) els.icon.innerHTML = svg;
+    }
+
+    function ring() {
+        if (!els.btn) return;
+        els.btn.classList.remove('bacheca-ring');
+        void els.btn.offsetWidth;
+        els.btn.classList.add('bacheca-ring');
     }
 
     // ------------------------------------------------------------ dati
@@ -268,7 +290,7 @@
         if (!uid || state.loading) return Promise.resolve();
         if (!force && Date.now() - state.lastFetch < 15000 && uid === state.userId) return Promise.resolve();
         state.loading = true;
-        return request('GET', 'Bacheca').then(function (data) {
+        return request('GET', isTv() ? 'Bacheca?tv=true' : 'Bacheca').then(function (data) {
             data = camel(data || {});
             var before = state.unread;
             var userChanged = uid !== state.userId;
@@ -277,11 +299,7 @@
             state.unread = data.unread || 0;
             state.lastFetch = Date.now();
             renderBadge();
-            if (!userChanged && state.unread > before && els.btn) {
-                els.btn.classList.remove('bacheca-ring');
-                void els.btn.offsetWidth;
-                els.btn.classList.add('bacheca-ring');
-            }
+            if (!userChanged && state.unread > before) ring();
             if (state.open) renderPanel();
         }).catch(function (e) {
             console.debug('[Bacheca]', e);
@@ -315,6 +333,7 @@
         if (!els.panel) {
             els.panel = el('div', 'bacheca-panel');
             els.panel.addEventListener('click', function (e) { e.stopPropagation(); });
+            els.panel.addEventListener('keydown', onPanelKey);
             document.body.appendChild(els.panel);
         }
         els.panel.classList.toggle('bacheca-light', isLightTheme());
@@ -324,9 +343,26 @@
         refresh(true);
     }
 
+    function panelButtons() {
+        return Array.prototype.slice.call(els.panel.querySelectorAll('button, .bacheca-item'));
+    }
+
+    // Telecomando: su e giù restano dentro il pannello finché è aperto.
+    function onPanelKey(e) {
+        var step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!step || !isTv()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var all = panelButtons();
+        var next = all[all.indexOf(document.activeElement) + step];
+        if (next) next.focus(); else if (step < 0) closePanel();
+    }
+
     function closePanel() {
+        var focused = els.panel && els.panel.contains(document.activeElement);
         state.open = false;
         if (els.panel) els.panel.style.display = 'none';
+        if (focused && isTv() && isVisible(els.btn)) els.btn.focus();
     }
 
     function positionPanel() {
@@ -347,6 +383,8 @@
     function renderPanel() {
         var p = els.panel;
         if (!p) return;
+        var rows = p.querySelectorAll('.bacheca-item');
+        var focused = Math.max(0, Array.prototype.indexOf.call(rows, document.activeElement));
         p.textContent = '';
 
         var head = el('div', 'bacheca-head');
@@ -360,17 +398,58 @@
         p.appendChild(head);
 
         var list = el('div', 'bacheca-list');
-        if (!state.items.length) {
+        chats().forEach(function (chat) { list.appendChild(renderChat(chat)); });
+        if (!state.items.length && !chats().length) {
             list.appendChild(el('div', 'bacheca-empty', t('empty')));
         }
         state.items.forEach(function (item) {
             list.appendChild(renderItem(item));
         });
         p.appendChild(list);
+
+        // Il pannello viene riscritto a ogni aggiornamento: col telecomando la selezione non deve perdersi.
+        if (isTv() && state.open) {
+            rows = list.querySelectorAll('.bacheca-item');
+            if (rows.length) rows[Math.min(focused, rows.length - 1)].focus();
+        }
+    }
+
+    // 'focusable' e Invio: così si raggiunge anche col telecomando.
+    function itemRow(unread) {
+        var row = el('div', 'bacheca-item focusable' + (unread ? ' unread' : ''));
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); row.click(); }
+        });
+        return row;
+    }
+
+    // Messaggi della chat: sul computer si apre la chat, in modalità TV (dove è nascosta) si leggono qui.
+    function renderChat(chat) {
+        var row = itemRow(true);
+        var ic = el('div', 'bacheca-icon', '💬');
+        ic.style.background = KIND.info.color;
+        row.appendChild(ic);
+        var body = el('div', 'bacheca-body');
+        body.appendChild(el('div', 'bacheca-title', t('chat.title', chat.name)));
+        body.appendChild(el('div', 'bacheca-msg', chat.texts.join('\n')));
+        var time = I18N.timeAgo(new Date(chat.sentAt).toISOString());
+        body.appendChild(el('div', 'bacheca-time', chat.count > chat.texts.length ? t('chat.count', chat.count) + ' · ' + time : time));
+        row.appendChild(body);
+        row.addEventListener('click', function () {
+            if (isTv()) {
+                window.JellyfinHelpdesk.read(chat.id);
+            } else {
+                closePanel();
+                window.JellyfinHelpdesk.open(chat.id);
+            }
+        });
+        return row;
     }
 
     function renderItem(item) {
-        var row = el('div', 'bacheca-item' + (item.read ? '' : ' unread'));
+        var row = itemRow(!item.read);
         var kind = KIND[item.kind] || KIND.info;
         var img = imageUrl(item.imageUrl);
         var text = I18N.announcement(item);
@@ -435,6 +514,15 @@
         if (uid !== state.userId || Date.now() - state.lastFetch > POLL_MS) refresh(true);
     }
 
+    var lastChats = 0;
+    document.addEventListener('helpdesk:change', function () {
+        var n = chatCount();
+        if (n === lastChats) return;
+        if (n > lastChats) ring();
+        lastChats = n;
+        renderBadge();
+        if (state.open) renderPanel();
+    });
     document.addEventListener('click', function () { if (state.open) closePanel(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
     window.addEventListener('resize', function () { if (state.open) positionPanel(); });
