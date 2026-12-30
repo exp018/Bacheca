@@ -24,6 +24,12 @@ namespace MediaBrowser.Common.Configuration
 }
 namespace MediaBrowser.Common.Api { public static class Policies { public const string RequiresElevation = "RequiresElevation"; } }
 namespace MediaBrowser.Controller { public interface IServerApplicationHost { } }
+namespace MediaBrowser.Controller.Entities
+{
+    public class BaseItem { public virtual string Name { get; set; } = string.Empty; }
+    public interface IHasSeries { string SeriesName { get; set; } }
+}
+namespace MediaBrowser.Controller.Library { public interface ILibraryManager { MediaBrowser.Controller.Entities.BaseItem? GetItemById(Guid id); } }
 namespace MediaBrowser.Controller.Plugins
 {
     public interface IPluginServiceRegistrator

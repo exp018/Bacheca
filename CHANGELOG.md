@@ -2,6 +2,10 @@
 
 The section of each version becomes the text of the GitHub release and of the Jellyfin catalog.
 
+## 1.3.1
+
+- Fixed: Maintainerr announcements about several titles showed the name of the collection instead of the movies and shows.
+
 ## 1.3.0
 
 - New: announcements also reach TV apps without the bell, such as Android TV, as a short on-screen notice. Never during playback; it can be turned off in the settings.

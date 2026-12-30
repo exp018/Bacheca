@@ -21,8 +21,9 @@ if (Environment.GetEnvironmentVariable("BACHECA_JFAGO_URL") is { Length: > 0 } j
 }
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls("http://127.0.0.1:5099");
+builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("BACHECA_TEST_URL") ?? "http://127.0.0.1:5099");
 builder.Services.AddSingleton<IApplicationPaths>(paths);
+builder.Services.AddSingleton<MediaBrowser.Controller.Library.ILibraryManager, TestLibrary>();
 new ServiceRegistrator().RegisterServices(builder.Services, null!);
 builder.Services.AddControllers().AddApplicationPart(typeof(Plugin).Assembly);
 builder.Services.AddAuthentication("Test").AddScheme<AuthenticationSchemeOptions, TestAuth>("Test", null);
@@ -40,6 +41,18 @@ app.MapControllers();
 // Pagina della dashboard, per wwwroot/mockconfig.html
 app.MapGet("/config.html", () => Results.Stream(typeof(Plugin).Assembly.GetManifestResourceStream("Jellyfin.Plugin.Bacheca.Configuration.config.html")!, "text/html; charset=utf-8"));
 app.Run();
+
+// Libreria finta, per tests/maintainerr-test.mjs
+class TestLibrary : MediaBrowser.Controller.Library.ILibraryManager
+{
+    private class Season : MediaBrowser.Controller.Entities.BaseItem, MediaBrowser.Controller.Entities.IHasSeries { public string SeriesName { get; set; } = ""; }
+    public MediaBrowser.Controller.Entities.BaseItem? GetItemById(Guid id) => id.ToString("N")[..2] switch
+    {
+        "aa" => new() { Name = "Dark" },
+        "bb" => new Season { Name = "Stagione 2", SeriesName = "The Boys" },
+        _ => null
+    };
+}
 
 record TestPaths(string Dir) : IApplicationPaths
 {

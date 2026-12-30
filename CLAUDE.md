@@ -27,7 +27,9 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     ⚠️ L'action Webhook **non ha parametri** di proposito: con parametri ASP.NET consumava il body delle richieste form-urlencoded.
   - `Services/AnnouncementStore.cs` – JSON in `PluginConfigurationsPath/Bacheca.data.json`; stato letto per utente; dedup 12h; pulizia per giorni/max.
   - `Services/WebhookParser.cs` – parsing payload Seerr (notification_type, subject, image, media.media_type, extra "Requested Seasons")
-    e Maintainerr (notification_type o subject, collectionName, dayAmount, mediaItems = **stringa JSON** con mediaServerId/title; fallback sul titolo tra apici nel message).
+    e Maintainerr (notification_type o subject, collectionName, dayAmount, mediaItems = **stringa JSON**). `title` c'è solo se
+    Maintainerr ha già i metadati: altrimenti il titolo si cerca nella libreria con `mediaServerId`, poi nel message (righe `* Titolo`, o `'Titolo'` tra apici).
+    ⚠️ Con più titoli l'unico testo tra apici è il nome della collezione (la 1.3.0 mostrava quello). Prova: `node tests/maintainerr-test.mjs` (con il TestHost avviato).
   - `Services/JfaGoSync.cs` – BackgroundService: ogni N minuti `GET /token/login` (Basic) + `GET /users` (Bearer) su jfa-go;
     per ogni utente non disabilitato con `expiry` (unix) crea un avviso fissato solo per lui alla soglia più stretta (default 7,3,1 giorni).
     `AnnouncementStore.SyncJfaGo` toglie gli avvisi se la scadenza cambia (rinnovo) e ricorda le soglie già inviate (`JfaGoSent`).

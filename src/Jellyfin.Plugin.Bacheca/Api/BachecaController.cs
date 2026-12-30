@@ -6,6 +6,8 @@ using System.Text.Json;
 using Jellyfin.Plugin.Bacheca.Models;
 using Jellyfin.Plugin.Bacheca.Services;
 using MediaBrowser.Common.Api;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -32,14 +34,16 @@ public class BachecaController : ControllerBase
     private readonly IAuthorizationService _authorization;
     private readonly JfaGoSync _jfaGo;
     private readonly WebClients _webClients;
+    private readonly ILibraryManager _library;
     private readonly ILogger<BachecaController> _logger;
 
-    public BachecaController(AnnouncementStore store, IAuthorizationService authorization, JfaGoSync jfaGo, WebClients webClients, ILogger<BachecaController> logger)
+    public BachecaController(AnnouncementStore store, IAuthorizationService authorization, JfaGoSync jfaGo, WebClients webClients, ILibraryManager library, ILogger<BachecaController> logger)
     {
         _store = store;
         _authorization = authorization;
         _jfaGo = jfaGo;
         _webClients = webClients;
+        _library = library;
         _logger = logger;
     }
 
@@ -220,7 +224,7 @@ public class BachecaController : ControllerBase
                     result = WebhookParser.ParseSeerr(doc.RootElement, config);
                     break;
                 case "maintainerr":
-                    result = WebhookParser.ParseMaintainerr(doc.RootElement, config);
+                    result = WebhookParser.ParseMaintainerr(doc.RootElement, config, FindTitle);
                     break;
                 case "generic":
                 case "generico":
@@ -281,6 +285,14 @@ public class BachecaController : ControllerBase
     }
 
     // ------------------------------------------------------------ Helper
+
+    /// <summary>Titolo di un elemento della libreria; per stagioni ed episodi c'è davanti la serie.</summary>
+    private string? FindTitle(Guid id)
+    {
+        var item = id == Guid.Empty ? null : _library.GetItemById(id);
+        var series = (item as IHasSeries)?.SeriesName;
+        return string.IsNullOrWhiteSpace(series) ? item?.Name : $"{series} - {item!.Name}";
+    }
 
     private bool TryGetUserId(out Guid userId)
     {

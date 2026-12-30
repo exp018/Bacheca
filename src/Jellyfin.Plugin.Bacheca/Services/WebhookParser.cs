@@ -66,7 +66,8 @@ public static class WebhookParser
 
     // ---------------------------------------------------------- Maintainerr
 
-    public static ParseResult ParseMaintainerr(JsonElement root, PluginConfiguration config)
+    /// <param name="findTitle">Titolo di un elemento della libreria dal suo id: Maintainerr spesso manda solo quello.</param>
+    public static ParseResult ParseMaintainerr(JsonElement root, PluginConfiguration config, Func<Guid, string?> findTitle)
     {
         var type = (Str(root, "notification_type") ?? string.Empty).Trim().ToUpperInvariant();
         var subject = Str(root, "subject") ?? string.Empty;
@@ -110,25 +111,19 @@ public static class WebhookParser
 
         var collection = Str(root, "collectionName");
         int.TryParse(Str(root, "dayAmount"), out var days);
-        var items = ReadMaintainerrItems(root);
-
-        if (items.Count == 0)
+        var items = ReadMaintainerrItems(root, findTitle);
+        var titles = items.Select(i => i.Title).OfType<string>().ToList();
+        if (titles.Count == 0)
         {
-            // Fallback: titolo tra apici nel messaggio originale ('Titolo').
-            var msg = Str(root, "message") ?? string.Empty;
-            var m = Regex.Match(msg, "'([^']+)'");
-            if (m.Success)
-            {
-                items.Add(new MaintainerrItem(null, m.Groups[1].Value));
-            }
+            titles = TitlesFromMessage(Str(root, "message") ?? string.Empty, collection);
         }
 
-        if (items.Count == 0)
+        if (titles.Count == 0)
         {
             return new ParseResult(type, new(), new Outcome("notitle", "No title found in the webhook."));
         }
 
-        var single = items.Count == 1;
+        var count = Math.Max(items.Count, titles.Count);
         var (key, kind) = type switch
         {
             "MEDIA_ADDED_TO_COLLECTION" => ("added", "eliminazione"),
@@ -139,14 +134,14 @@ public static class WebhookParser
         var announcement = AutoText.Create("maintainerr", kind, new AutoContent
         {
             Key = key,
-            Titles = items.Take(MaxTitles).Select(i => i.Title).ToList(),
-            Count = items.Count,
+            Titles = titles.Take(MaxTitles).ToList(),
+            Count = count,
             Days = Math.Max(0, days),
             Collection = string.IsNullOrWhiteSpace(collection) ? null : collection.Trim()
         });
 
         // Con un solo titolo ancora presente in libreria: copertina e link alla scheda Jellyfin.
-        if (single && type != "MEDIA_HANDLED" && Guid.TryParse(items[0].MediaServerId, out var itemId))
+        if (count == 1 && items.Count == 1 && type != "MEDIA_HANDLED" && Guid.TryParse(items[0].MediaServerId, out var itemId))
         {
             var id = itemId.ToString("N");
             announcement.ImageUrl = $"Items/{id}/Images/Primary?maxHeight=300";
@@ -184,9 +179,31 @@ public static class WebhookParser
 
     private const int MaxTitles = 8;
 
-    private sealed record MaintainerrItem(string? MediaServerId, string Title);
+    private sealed record MaintainerrItem(string? MediaServerId, string? Title);
 
-    private static List<MaintainerrItem> ReadMaintainerrItems(JsonElement root)
+    /// <summary>
+    /// Titoli presi dal testo di Maintainerr: righe "* Titolo" se sono più di uno, altrimenti 'Titolo' tra apici.
+    /// Tra apici c'è anche il nome della collezione (con più titoli c'è solo quello): non è un titolo.
+    /// </summary>
+    private static List<string> TitlesFromMessage(string message, string? collection)
+    {
+        var found = Regex.Matches(message, @"^\* (.+?)\s*$", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+        if (found.Count == 0)
+        {
+            found = Regex.Matches(message, @"(?<!\w)'(.+?)'(?!\w)")
+                .Select(m => m.Groups[1].Value)
+                .Where(t => !string.Equals(t.Trim(), collection?.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Take(1)
+                .ToList();
+        }
+
+        return found
+            .Select(t => Regex.Replace(t, @"\s*\(requested by .*\)$", string.Empty).Trim())
+            .Where(t => t.Length > 0 && !t.StartsWith('{') && !Regex.IsMatch(t, @"^\d+ items? that no longer exists? in the media server$"))
+            .ToList();
+    }
+
+    private static List<MaintainerrItem> ReadMaintainerrItems(JsonElement root, Func<Guid, string?> findTitle)
     {
         var result = new List<MaintainerrItem>();
         if (!TryProp(root, "mediaItems", out var el))
@@ -222,13 +239,15 @@ public static class WebhookParser
                     continue;
                 }
 
+                var id = Str(item, "mediaServerId");
                 var title = Str(item, "title");
                 if (string.IsNullOrWhiteSpace(title))
                 {
-                    continue;
+                    title = Guid.TryParse(id, out var itemId) ? findTitle(itemId) : null;
                 }
 
-                result.Add(new MaintainerrItem(Str(item, "mediaServerId"), title.Trim()));
+                // Senza titolo resta nel conteggio ("e altri N").
+                result.Add(new MaintainerrItem(id, string.IsNullOrWhiteSpace(title) ? null : title.Trim()));
             }
         }
         catch (JsonException)
