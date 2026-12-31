@@ -5,14 +5,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Jellyfin.Plugin.Bacheca</RootNamespace>
     <AssemblyName>Jellyfin.Plugin.Bacheca</AssemblyName>
-    <!-- TvNotifier usa le sessioni di Jellyfin, che gli stub non hanno: si prova su un server vero (tests/tv-test.mjs). -->
+    <!-- TvNotifier e LibraryWatcher usano parti di Jellyfin che gli stub non hanno: si provano su un server vero (tests/tv-test.mjs, tests/library-test.mjs). -->
     <DefineConstants>$(DefineConstants);TESTHOST</DefineConstants>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/Jellyfin.Plugin.Bacheca/**/*.cs" Exclude="../../src/Jellyfin.Plugin.Bacheca/obj/**;../../src/Jellyfin.Plugin.Bacheca/bin/**;../../src/Jellyfin.Plugin.Bacheca/Services/TvNotifier.cs" />
+    <Compile Include="../../src/Jellyfin.Plugin.Bacheca/**/*.cs" Exclude="../../src/Jellyfin.Plugin.Bacheca/obj/**;../../src/Jellyfin.Plugin.Bacheca/bin/**;../../src/Jellyfin.Plugin.Bacheca/Services/TvNotifier.cs;../../src/Jellyfin.Plugin.Bacheca/Services/LibraryWatcher.cs" />
     <EmbeddedResource Include="../../src/Jellyfin.Plugin.Bacheca/Web/client.js" LogicalName="Jellyfin.Plugin.Bacheca.Web.client.js" />
     <EmbeddedResource Include="../../src/Jellyfin.Plugin.Bacheca/Web/i18n.js" LogicalName="Jellyfin.Plugin.Bacheca.Web.i18n.js" />
     <EmbeddedResource Include="../../src/Jellyfin.Plugin.Bacheca/Configuration/config.html" LogicalName="Jellyfin.Plugin.Bacheca.Configuration.config.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FakeFileTransformation/Jellyfin.Plugin.FileTransformation.csproj" />
   </ItemGroup>
 </Project>

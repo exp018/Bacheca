@@ -17,6 +17,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<WebClients>();
 #if !TESTHOST
         serviceCollection.AddHostedService<TvNotifier>();
+        serviceCollection.AddHostedService<LibraryWatcher>();
 #endif
         serviceCollection.AddHostedService<WebInjection>();
         serviceCollection.AddTransient<IStartupFilter, ScriptInjectionStartupFilter>();

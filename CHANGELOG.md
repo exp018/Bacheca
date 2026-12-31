@@ -2,6 +2,12 @@
 
 The section of each version becomes the text of the GitHub release and of the Jellyfin catalog.
 
+## 1.4.0
+
+- New: "Leaving soon" announcements show the deletion date and the days actually left, instead of the number they started with. Existing announcements are updated too.
+- New: titles that are saved or deleted leave the "Leaving soon" announcements by themselves. For saved titles, also select "Media Removed from Collection" in Maintainerr's notification agent.
+- Fixed: clicking a webhook URL in the dashboard now copies it on http connections too.
+
 ## 1.3.1
 
 - Fixed: Maintainerr announcements about several titles showed the name of the collection instead of the movies and shows.

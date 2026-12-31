@@ -71,7 +71,7 @@ Open **Dashboard → Bacheca**: the webhook URLs, including the secret key, are 
 
 **Maintainerr** (v2.15 or later) → **Services → Notifications** → **add an agent** of type **Webhook**
 - URL `…/Bacheca/Webhook/maintainerr?key=…`
-- Recommended types: **Media Added to Collection** and **Media About to be Handled**
+- Recommended types: **Media Added to Collection**, **Media About to be Handled**, **Media Removed from Collection** and **Media Handled**. The last two keep the announcements up to date: titles that are saved or deleted leave the "Leaving soon" ones, even if their own announcements are off in the settings
 - **JSON Payload** (Maintainerr's example uses the Discord format; replace it with this):
   ```json
   {"notification_type": "{{notification_type}}", "subject": "{{subject}}", "message": "{{message}}", "image": "{{image}}"}

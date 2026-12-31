@@ -72,7 +72,7 @@ Apri **Dashboard → Bacheca**: nella sezione "Collegamento con Seerr e Maintain
 
 **Maintainerr** (v2.15 o successiva) → **Services → Notifications** → **aggiungi un agente** di tipo **Webhook**
 - URL `…/Bacheca/Webhook/maintainerr?key=…`
-- Tipi consigliati: **Media Added to Collection** e **Media About to be Handled**
+- Tipi consigliati: **Media Added to Collection**, **Media About to be Handled**, **Media Removed from Collection** e **Media Handled**. Gli ultimi due tengono aggiornati gli avvisi: i titoli salvati o eliminati escono da "In eliminazione", anche se i loro annunci sono spenti nelle impostazioni
 - **JSON Payload** (l'esempio di Maintainerr è in formato Discord, sostituiscilo con questo):
   ```json
   {"notification_type": "{{notification_type}}", "subject": "{{subject}}", "message": "{{message}}", "image": "{{image}}"}

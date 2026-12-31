@@ -10,7 +10,7 @@
         quotes: ['“', '”'],
         announcements: 'Announcements', unreadTitle: 'Announcements ({0} unread)', readAll: 'Mark all as read',
         empty: 'No announcements yet.', now: 'just now', notice: '📢 Notice', untitled: 'A new title', more: ' and {0} more',
-        days: 'in {0} days', days_one: 'in 1 day', shortly: 'soon',
+        days: 'in {0} days', days_one: 'in 1 day', shortly: 'soon', today: 'today',
         'toast.many': '🔔 {0} new announcements: {1}', 'chat.title': 'Messages from {0}', 'chat.count': '{0} unread messages',
         'movie.title': '🎬 New movie available', 'movie.msg': '{t} has just been added to the library.',
         'tv.title': '📺 New show available', 'tv.msg': '{t} has just been added to the library.', seasons: ' Seasons: {0}.',
@@ -28,7 +28,7 @@
 
         'r.test': 'Test received successfully: no announcement created.', 'r.disabled': 'Event disabled in the settings.', 'r.ignored': 'Event ignored.',
         'r.notitle': 'No title found in the webhook.', 'r.needtext': 'At least "title" or "message" is required.', 'r.badjson': 'Invalid JSON',
-        'r.duplicate': 'Duplicate, ignored.', 'r.created': 'Announcements created: {0}', 'r.never': 'Never run', 'r.error': 'Error: {0}',
+        'r.duplicate': 'Duplicate, ignored.', 'r.created': 'Announcements created: {0}', 'r.updated': 'Announcements updated: {0}', 'r.never': 'Never run', 'r.error': 'Error: {0}',
         'r.jfaurl': 'Error: invalid jfa-go address', 'r.jfacred': 'Error: missing jfa-go username or password',
         'r.jfadenied': 'Error: jfa-go rejected the username/password', 'r.jfatoken': 'Error: jfa-go did not return a token',
         'r.jfaok': 'OK: {0} users, {1} with an expiry date, {2} new reminders, {3} removed',
@@ -61,7 +61,7 @@
         quotes: ['«', '»'],
         announcements: 'Annunci', unreadTitle: 'Annunci ({0} da leggere)', readAll: 'Segna tutti come letti',
         empty: 'Nessun annuncio per ora.', now: 'adesso', notice: '📢 Avviso', untitled: 'Un nuovo titolo', more: ' e altri {0}',
-        days: 'tra {0} giorni', days_one: 'tra 1 giorno', shortly: 'a breve',
+        days: 'tra {0} giorni', days_one: 'tra 1 giorno', shortly: 'a breve', today: 'oggi',
         'toast.many': '🔔 {0} nuovi annunci: {1}', 'chat.title': 'Messaggi da {0}', 'chat.count': '{0} messaggi non letti',
         'movie.title': '🎬 Nuovo film disponibile', 'movie.msg': '{t} è appena stato aggiunto al catalogo.',
         'tv.title': '📺 Nuova serie disponibile', 'tv.msg': '{t} è appena stata aggiunta al catalogo.', seasons: ' Stagioni: {0}.',
@@ -79,7 +79,7 @@
 
         'r.test': 'Test ricevuto correttamente: nessun annuncio creato.', 'r.disabled': 'Evento disattivato nelle impostazioni.', 'r.ignored': 'Evento ignorato.',
         'r.notitle': 'Nessun titolo trovato nel webhook.', 'r.needtext': 'Servono almeno "title" o "message".', 'r.badjson': 'JSON non valido',
-        'r.duplicate': 'Duplicato, ignorato.', 'r.created': 'Annunci creati: {0}', 'r.never': 'Mai eseguito', 'r.error': 'Errore: {0}',
+        'r.duplicate': 'Duplicato, ignorato.', 'r.created': 'Annunci creati: {0}', 'r.updated': 'Annunci aggiornati: {0}', 'r.never': 'Mai eseguito', 'r.error': 'Errore: {0}',
         'r.jfaurl': 'Errore: indirizzo di jfa-go non valido', 'r.jfacred': 'Errore: mancano utente o password di jfa-go',
         'r.jfadenied': 'Errore: jfa-go ha rifiutato utente/password', 'r.jfatoken': 'Errore: jfa-go non ha restituito il token',
         'r.jfaok': 'OK: {0} utenti, {1} con scadenza, {2} avvisi nuovi, {3} rimossi',
@@ -112,7 +112,7 @@
         quotes: ['«', '»'],
         announcements: 'Anuncios', unreadTitle: 'Anuncios ({0} sin leer)', readAll: 'Marcar todo como leído',
         empty: 'No hay anuncios por ahora.', now: 'ahora', notice: '📢 Aviso', untitled: 'Un título nuevo', more: ' y {0} más',
-        days: 'en {0} días', days_one: 'en 1 día', shortly: 'pronto',
+        days: 'en {0} días', days_one: 'en 1 día', shortly: 'pronto', today: 'hoy',
         'toast.many': '🔔 {0} anuncios nuevos: {1}', 'chat.title': 'Mensajes de {0}', 'chat.count': '{0} mensajes sin leer',
         'movie.title': '🎬 Nueva película disponible', 'movie.msg': '{t} se acaba de añadir al catálogo.',
         'tv.title': '📺 Nueva serie disponible', 'tv.msg': '{t} se acaba de añadir al catálogo.', seasons: ' Temporadas: {0}.',
@@ -130,7 +130,7 @@
 
         'r.test': 'Prueba recibida correctamente: no se ha creado ningún anuncio.', 'r.disabled': 'Evento desactivado en los ajustes.', 'r.ignored': 'Evento ignorado.',
         'r.notitle': 'No se ha encontrado ningún título en el webhook.', 'r.needtext': 'Se necesita al menos "title" o "message".', 'r.badjson': 'JSON no válido',
-        'r.duplicate': 'Duplicado, ignorado.', 'r.created': 'Anuncios creados: {0}', 'r.never': 'Nunca ejecutado', 'r.error': 'Error: {0}',
+        'r.duplicate': 'Duplicado, ignorado.', 'r.created': 'Anuncios creados: {0}', 'r.updated': 'Anuncios actualizados: {0}', 'r.never': 'Nunca ejecutado', 'r.error': 'Error: {0}',
         'r.jfaurl': 'Error: dirección de jfa-go no válida', 'r.jfacred': 'Error: falta el usuario o la contraseña de jfa-go',
         'r.jfadenied': 'Error: jfa-go ha rechazado el usuario o la contraseña', 'r.jfatoken': 'Error: jfa-go no ha devuelto el token',
         'r.jfaok': 'OK: {0} usuarios, {1} con caducidad, {2} avisos nuevos, {3} eliminados',
@@ -163,7 +163,7 @@
         quotes: ['« ', ' »'],
         announcements: 'Annonces', unreadTitle: 'Annonces ({0} non lues)', readAll: 'Tout marquer comme lu',
         empty: 'Aucune annonce pour le moment.', now: 'à l\'instant', notice: '📢 Avis', untitled: 'Un nouveau titre', more: ' et {0} autres',
-        days: 'dans {0} jours', days_one: 'dans 1 jour', shortly: 'bientôt',
+        days: 'dans {0} jours', days_one: 'dans 1 jour', shortly: 'bientôt', today: 'aujourd\'hui',
         'toast.many': '🔔 {0} nouvelles annonces : {1}', 'chat.title': 'Messages de {0}', 'chat.count': '{0} messages non lus',
         'movie.title': '🎬 Nouveau film disponible', 'movie.msg': '{t} vient d\'être ajouté au catalogue.',
         'tv.title': '📺 Nouvelle série disponible', 'tv.msg': '{t} vient d\'être ajoutée au catalogue.', seasons: ' Saisons : {0}.',
@@ -181,7 +181,7 @@
 
         'r.test': 'Test bien reçu : aucune annonce créée.', 'r.disabled': 'Événement désactivé dans les paramètres.', 'r.ignored': 'Événement ignoré.',
         'r.notitle': 'Aucun titre trouvé dans le webhook.', 'r.needtext': 'Il faut au moins "title" ou "message".', 'r.badjson': 'JSON non valide',
-        'r.duplicate': 'Doublon, ignoré.', 'r.created': 'Annonces créées : {0}', 'r.never': 'Jamais exécutée', 'r.error': 'Erreur : {0}',
+        'r.duplicate': 'Doublon, ignoré.', 'r.created': 'Annonces créées : {0}', 'r.updated': 'Annonces mises à jour : {0}', 'r.never': 'Jamais exécutée', 'r.error': 'Erreur : {0}',
         'r.jfaurl': 'Erreur : adresse de jfa-go non valide', 'r.jfacred': 'Erreur : identifiant ou mot de passe jfa-go manquant',
         'r.jfadenied': 'Erreur : jfa-go a refusé l\'identifiant ou le mot de passe', 'r.jfatoken': 'Erreur : jfa-go n\'a pas renvoyé de jeton',
         'r.jfaok': 'OK : {0} utilisateurs, {1} avec une date d\'expiration, {2} nouveaux rappels, {3} supprimés',
@@ -214,7 +214,7 @@
         quotes: ['„', '“'],
         announcements: 'Ankündigungen', unreadTitle: 'Ankündigungen ({0} ungelesen)', readAll: 'Alle als gelesen markieren',
         empty: 'Noch keine Ankündigungen.', now: 'gerade eben', notice: '📢 Hinweis', untitled: 'Ein neuer Titel', more: ' und {0} weitere',
-        days: 'in {0} Tagen', days_one: 'in 1 Tag', shortly: 'in Kürze',
+        days: 'in {0} Tagen', days_one: 'in 1 Tag', shortly: 'in Kürze', today: 'heute',
         'toast.many': '🔔 {0} neue Ankündigungen: {1}', 'chat.title': 'Nachrichten von {0}', 'chat.count': '{0} ungelesene Nachrichten',
         'movie.title': '🎬 Neuer Film verfügbar', 'movie.msg': '{t} wurde gerade zur Bibliothek hinzugefügt.',
         'tv.title': '📺 Neue Serie verfügbar', 'tv.msg': '{t} wurde gerade zur Bibliothek hinzugefügt.', seasons: ' Staffeln: {0}.',
@@ -232,7 +232,7 @@
 
         'r.test': 'Test erfolgreich empfangen: keine Ankündigung erstellt.', 'r.disabled': 'Ereignis in den Einstellungen deaktiviert.', 'r.ignored': 'Ereignis ignoriert.',
         'r.notitle': 'Kein Titel im Webhook gefunden.', 'r.needtext': 'Mindestens "title" oder "message" ist erforderlich.', 'r.badjson': 'Ungültiges JSON',
-        'r.duplicate': 'Duplikat, ignoriert.', 'r.created': 'Erstellte Ankündigungen: {0}', 'r.never': 'Noch nie ausgeführt', 'r.error': 'Fehler: {0}',
+        'r.duplicate': 'Duplikat, ignoriert.', 'r.created': 'Erstellte Ankündigungen: {0}', 'r.updated': 'Ankündigungen aktualisiert: {0}', 'r.never': 'Noch nie ausgeführt', 'r.error': 'Fehler: {0}',
         'r.jfaurl': 'Fehler: ungültige jfa-go-Adresse', 'r.jfacred': 'Fehler: Benutzername oder Passwort für jfa-go fehlt',
         'r.jfadenied': 'Fehler: jfa-go hat Benutzername/Passwort abgelehnt', 'r.jfatoken': 'Fehler: jfa-go hat kein Token zurückgegeben',
         'r.jfaok': 'OK: {0} Benutzer, {1} mit Ablaufdatum, {2} neue Erinnerungen, {3} entfernt',
@@ -265,7 +265,7 @@
         quotes: ['“', '”'],
         announcements: 'Avisos', unreadTitle: 'Avisos ({0} não lidos)', readAll: 'Marcar tudo como lido',
         empty: 'Ainda não há avisos.', now: 'agora mesmo', notice: '📢 Aviso', untitled: 'Um novo título', more: ' e mais {0}',
-        days: 'em {0} dias', days_one: 'em 1 dia', shortly: 'em breve',
+        days: 'em {0} dias', days_one: 'em 1 dia', shortly: 'em breve', today: 'hoje',
         'toast.many': '🔔 {0} avisos novos: {1}', 'chat.title': 'Mensagens de {0}', 'chat.count': '{0} mensagens não lidas',
         'movie.title': '🎬 Novo filme disponível', 'movie.msg': '{t} acaba de ser adicionado ao catálogo.',
         'tv.title': '📺 Nova série disponível', 'tv.msg': '{t} acaba de ser adicionada ao catálogo.', seasons: ' Temporadas: {0}.',
@@ -283,7 +283,7 @@
 
         'r.test': 'Teste recebido com sucesso: nenhum aviso criado.', 'r.disabled': 'Evento desativado nas configurações.', 'r.ignored': 'Evento ignorado.',
         'r.notitle': 'Nenhum título encontrado no webhook.', 'r.needtext': 'É necessário pelo menos "title" ou "message".', 'r.badjson': 'JSON inválido',
-        'r.duplicate': 'Duplicado, ignorado.', 'r.created': 'Avisos criados: {0}', 'r.never': 'Nunca executado', 'r.error': 'Erro: {0}',
+        'r.duplicate': 'Duplicado, ignorado.', 'r.created': 'Avisos criados: {0}', 'r.updated': 'Anúncios atualizados: {0}', 'r.never': 'Nunca executado', 'r.error': 'Erro: {0}',
         'r.jfaurl': 'Erro: endereço do jfa-go inválido', 'r.jfacred': 'Erro: falta o usuário ou a senha do jfa-go',
         'r.jfadenied': 'Erro: o jfa-go recusou o usuário ou a senha', 'r.jfatoken': 'Erro: o jfa-go não devolveu o token',
         'r.jfaok': 'OK: {0} usuários, {1} com validade, {2} novos lembretes, {3} removidos',
@@ -368,6 +368,15 @@
         return Math.round((b - a) / 86400000);
     }
 
+    // Quando verrà eliminato un titolo: i giorni di Maintainerr si contano dalla data dell'avviso.
+    function deletionDay(a, createdAt) {
+        if (!(a.days > 0)) return t('shortly');
+        var date = new Date((createdAt ? parseDate(createdAt) : new Date()).getTime() + a.days * 86400000);
+        var left = calendarDays(date);
+        if (left <= 0) return t(left === 0 ? 'today' : 'shortly');
+        return tn('days', left) + ' (' + date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) + ')';
+    }
+
     // Titolo e messaggio di un annuncio nella lingua dell'utente. Gli annunci manuali restano come sono stati scritti.
     function announcement(item) {
         var a = item.auto;
@@ -394,7 +403,7 @@
                 t: names,
                 n: a.count,
                 c: a.collection ? ' ' + quote(a.collection) : '',
-                d: a.days > 0 ? tn('days', a.days) : t('shortly')
+                d: deletionDay(a, item.createdAt)
             });
         }
         var message = pick(a.key + '.msg');

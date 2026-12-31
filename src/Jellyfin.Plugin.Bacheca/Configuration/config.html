@@ -344,11 +344,24 @@
                 });
             }
 
+            // In http il browser non offre navigator.clipboard.
+            function copyOldWay(text) {
+                var area = document.createElement('textarea');
+                area.value = text;
+                area.readOnly = true;
+                area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+                page.appendChild(area);
+                area.select();
+                try { return document.execCommand('copy'); } catch (e) { return false; } finally { area.remove(); }
+            }
+
             page.querySelectorAll('.bc-url').forEach(function (n) {
                 n.addEventListener('click', function () {
                     var text = n.textContent;
                     if (navigator.clipboard && window.isSecureContext) {
                         navigator.clipboard.writeText(text).then(function () { toast(t('d.copied')); });
+                    } else if (copyOldWay(text)) {
+                        toast(t('d.copied'));
                     } else {
                         var r = document.createRange(); r.selectNodeContents(n);
                         var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);

@@ -54,7 +54,37 @@ public class Announcement
     /// Null per gli annunci manuali e per quelli creati prima della 1.2 (si mostra il testo salvato).
     /// </summary>
     public AutoContent? Auto { get; set; }
+
+    /// <summary>Titoli di un avviso di Maintainerr, per toglierli quando non sono più in eliminazione. Non arriva agli utenti.</summary>
+    public List<AnnouncedItem>? Items { get; set; }
+
+    /// <summary>
+    /// Giorni di calendario che mancano all'eliminazione (negativi se è passata), o null se l'annuncio non ne parla.
+    /// Maintainerr conta i giorni dal momento in cui manda l'avviso.
+    /// </summary>
+    public int? DaysLeft()
+    {
+        return Auto is { Key: "added" or "soon", Days: > 0 }
+            ? (CreatedAt.AddDays(Auto.Days).ToLocalTime().Date - DateTime.Today).Days
+            : null;
+    }
+
+    /// <summary>Con un solo titolo ancora in libreria: copertina e link alla sua scheda.</summary>
+    public void ShowItem()
+    {
+        if (Auto?.Count == 1 && Items?.Count == 1 && Guid.TryParse(Items[0].Id, out var itemId))
+        {
+            var id = itemId.ToString("N");
+            ImageUrl = $"Items/{id}/Images/Primary?maxHeight=300";
+            Link = LinkPrefix + id;
+        }
+    }
+
+    internal const string LinkPrefix = "#/details?id=";
 }
+
+/// <summary>Un titolo citato da Maintainerr: id nella libreria e nome, se conosciuti.</summary>
+public record AnnouncedItem(string? Id, string? Title);
 
 /// <summary>
 /// Contenuto di un annuncio automatico, senza testo in una lingua precisa.
@@ -63,6 +93,8 @@ public class AutoContent
 {
     /// <summary>movie | tv | added | soon | handled | kept | expiry</summary>
     public string Key { get; set; } = string.Empty;
+
+    public const int MaxTitles = 8;
 
     /// <summary>Titoli da mostrare (al massimo i primi 8).</summary>
     public List<string> Titles { get; set; } = new();

@@ -74,7 +74,8 @@ public class AnnouncementStore
         var max = Math.Max(10, config?.MaxAnnouncements ?? 200);
         var limit = DateTime.UtcNow.AddDays(-days);
 
-        Data.Announcements.RemoveAll(a => !a.Pinned && a.CreatedAt < limit);
+        // Un giorno di margine dopo la data di eliminazione: Maintainerr lavora a orari fissi.
+        Data.Announcements.RemoveAll(a => !a.Pinned && (a.CreatedAt < limit || a.DaysLeft() < -1));
 
         if (Data.Announcements.Count > max)
         {
@@ -111,12 +112,93 @@ public class AnnouncementStore
                 return false;
             }
 
+            if (announcement is { Auto.Key: "added", Items: not null })
+            {
+                RetractItems(announcement.Items, announcement.Auto.Collection); // tornati in eliminazione: vale la data nuova
+            }
+
             Data.Announcements.Add(announcement);
             Prune();
             Save();
             _logger.LogInformation("[Bacheca] New announcement ({Source}): {Title}", announcement.Source, announcement.Title);
             return true;
         }
+    }
+
+    /// <summary>
+    /// Toglie dagli avvisi di eliminazione i titoli salvati o già eliminati; un avviso rimasto senza titoli sparisce.
+    /// Ritorna quanti avvisi sono cambiati.
+    /// </summary>
+    public int Retract(IReadOnlyCollection<AnnouncedItem> gone, string? collection = null)
+    {
+        lock (_lock)
+        {
+            var changed = RetractItems(gone, collection);
+            if (changed > 0)
+            {
+                Prune();
+                Save();
+                _logger.LogInformation("[Bacheca] Deletion announcements updated: {Count}", changed);
+            }
+
+            return changed;
+        }
+    }
+
+    private int RetractItems(IReadOnlyCollection<AnnouncedItem> gone, string? collection)
+    {
+        var changed = 0;
+        foreach (var a in Data.Announcements.Where(a => a.Auto is { Key: "added" or "soon" }).ToList())
+        {
+            var auto = a.Auto!;
+            // "Ultimi giorni" arriva senza collezione: lì basta il titolo.
+            if (!string.IsNullOrEmpty(collection) && !string.IsNullOrEmpty(auto.Collection) && collection != auto.Collection)
+            {
+                continue;
+            }
+
+            // Prima della 1.4 c'erano solo i nomi, e l'id nel link se il titolo era uno.
+            var items = a.Items ?? auto.Titles.Select(t => new AnnouncedItem(
+                auto.Titles.Count == 1 && a.Link?.StartsWith(Announcement.LinkPrefix, StringComparison.Ordinal) == true
+                    ? a.Link[Announcement.LinkPrefix.Length..]
+                    : null,
+                t)).ToList();
+            var left = items.Where(i => !gone.Any(g => IsSame(i, g))).ToList();
+            if (left.Count == items.Count)
+            {
+                continue;
+            }
+
+            changed++;
+            var titles = left.Select(i => i.Title).OfType<string>().Take(AutoContent.MaxTitles).ToList();
+            if (titles.Count == 0)
+            {
+                Data.Announcements.Remove(a);
+                continue;
+            }
+
+            // Oggetto nuovo: quello vecchio può essere in uso in una risposta.
+            a.Items = left;
+            a.Auto = new AutoContent
+            {
+                Key = auto.Key,
+                Titles = titles,
+                Count = left.Count + Math.Max(0, auto.Count - items.Count),
+                Days = auto.Days,
+                Collection = auto.Collection
+            };
+            (a.Title, a.Message) = AutoText.English(a.Auto);
+            a.ShowItem();
+        }
+
+        return changed;
+    }
+
+    private static bool IsSame(AnnouncedItem a, AnnouncedItem b)
+    {
+        return Guid.TryParse(a.Id, out var idA) && Guid.TryParse(b.Id, out var idB)
+            ? idA == idB
+            : !string.IsNullOrEmpty(a.Title) && string.Equals(a.Title, b.Title, StringComparison.OrdinalIgnoreCase);
     }
 
     public bool Delete(Guid id)

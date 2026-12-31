@@ -5,7 +5,7 @@ using MediaBrowser.Common.Configuration;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-var dir = Path.Combine(Path.GetTempPath(), "bacheca-test-data");
+var dir = Environment.GetEnvironmentVariable("BACHECA_TEST_DATA") ?? Path.Combine(Path.GetTempPath(), "bacheca-test-data");
 Directory.CreateDirectory(Path.Combine(dir, "web"));
 File.WriteAllText(Path.Combine(dir, "web", "index.html"), "<html><body><div id=app></div></body></html>");
 var paths = new TestPaths(dir);
@@ -33,6 +33,7 @@ builder.Services.AddAuthorization(o =>
     o.DefaultPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder("Test").RequireAuthenticatedUser().Build();
 });
 var app = builder.Build();
+app.UseMiddleware<Jellyfin.Plugin.FileTransformation.FtMiddleware>(); // come sul server vero, vedi tests/web-test.mjs
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions{ServeUnknownFileTypes=true});
 app.UseAuthentication();

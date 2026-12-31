@@ -1,6 +1,6 @@
 name: Build and release
 
-# Automatica: a ogni push su main compila e controlla le traduzioni.
+# Automatica: a ogni push su main compila ed esegue le prove (tests/run.mjs): se una fallisce non si pubblica.
 # Se la <Version> del .csproj non è ancora in manifest.json, crea anche la release e aggiorna il manifest.
 # Per una nuova versione: cambia <Version>, aggiungi la sezione in CHANGELOG.md e fai push.
 on:
@@ -29,8 +29,8 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Check translations
-        run: node tests/check_i18n.js
+      - name: Tests
+        run: node tests/run.mjs
 
       - name: Read version
         id: version

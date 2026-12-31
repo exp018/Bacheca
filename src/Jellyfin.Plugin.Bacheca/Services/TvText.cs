@@ -64,7 +64,13 @@ public static partial class TvText
             text += T(culture, "more", a.Auto.Count - a.Auto.Titles.Count);
         }
 
-        return a.Auto.Days > 0 ? $"{text} ({T(culture, a.Auto.Days == 1 ? "days_one" : "days", a.Auto.Days)})" : text;
+        return a.DaysLeft() switch
+        {
+            null or < 0 => text,
+            0 => $"{text} ({T(culture, "today")})",
+            1 => $"{text} ({T(culture, "days_one")})",
+            var days => $"{text} ({T(culture, "days", days)})"
+        };
     }
 
     private static string Title(Announcement a, string? culture)

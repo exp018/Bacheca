@@ -235,6 +235,7 @@ public class BachecaController : ControllerBase
                     return NotFound("Unknown source: use seerr, maintainerr or generic");
             }
 
+            var updated = result.Gone.Count == 0 ? 0 : _store.Retract(result.Gone, result.Collection);
             var created = 0;
             foreach (var a in result.Announcements)
             {
@@ -245,7 +246,9 @@ public class BachecaController : ControllerBase
             }
 
             var outcome = result.Announcements.Count == 0
-                ? result.Note ?? new Outcome("ignored", "Event ignored.")
+                ? updated > 0
+                    ? new Outcome("updated", $"Announcements updated: {updated}", $"{updated}")
+                    : result.Note ?? new Outcome("ignored", "Event ignored.")
                 : created == 0
                     ? new Outcome("duplicate", "Duplicate, ignored.")
                     : new Outcome("created", $"Announcements created: {created}", $"{created}");

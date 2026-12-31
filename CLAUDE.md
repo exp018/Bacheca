@@ -30,6 +30,10 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     e Maintainerr (notification_type o subject, collectionName, dayAmount, mediaItems = **stringa JSON**). `title` c'è solo se
     Maintainerr ha già i metadati: altrimenti il titolo si cerca nella libreria con `mediaServerId`, poi nel message (righe `* Titolo`, o `'Titolo'` tra apici).
     ⚠️ Con più titoli l'unico testo tra apici è il nome della collezione (la 1.3.0 mostrava quello). Prova: `node tests/maintainerr-test.mjs` (con il TestHost avviato).
+    `ParseResult.Gone` = titoli salvati/eliminati: valgono anche se l'evento è spento nelle impostazioni.
+  - Avvisi di eliminazione (`Auto.Key` `added`/`soon`): i giorni si contano da `CreatedAt` (`Announcement.DaysLeft()`, `deletionDay` in i18n.js); un giorno dopo
+    la data spariscono (se non fissati). `AnnouncementStore.Retract` toglie i titoli salvati/eliminati, su webhook o quando spariscono dalla libreria
+    (`Services/LibraryWatcher.cs`). `Announcement.Items` (id + titolo) c'è dalla 1.4; "ultimi giorni" arriva da Maintainerr senza collezione.
   - `Services/JfaGoSync.cs` – BackgroundService: ogni N minuti `GET /token/login` (Basic) + `GET /users` (Bearer) su jfa-go;
     per ogni utente non disabilitato con `expiry` (unix) crea un avviso fissato solo per lui alla soglia più stretta (default 7,3,1 giorni).
     `AnnouncementStore.SyncJfaGo` toglie gli avvisi se la scadenza cambia (rinnovo) e ricorda le soglie già inviate (`JfaGoSent`).
@@ -67,12 +71,14 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
     Esiti di webhook/jfa-go: `Outcome` (codice + testo inglese + valori), tradotti con le chiavi `r.*`. Log ed errori API in inglese.
     Controllo: `node tests/check_i18n.js` (`-v` stampa gli esempi). Mock con lingua: `mock12.html?lang=de`, `mockconfig.html?lang=de` (dashboard).
   - `Configuration/config.html` – pagina dashboard: nuovo annuncio, elenco con fissa/elimina e "letto da N", URL webhook, ultimi webhook, impostazioni.
-- `.github/workflows/release.yml` – **automatica a ogni push su main**: controlla traduzioni e build; se la `<Version>` del .csproj (tre numeri) non è in
+- `.github/workflows/release.yml` – **automatica a ogni push su main**: build e prove (`node tests/run.mjs`; se falliscono non si pubblica); se la `<Version>` del .csproj (tre numeri) non è in
   `manifest.json` crea la release `vX.Y.Z` e aggiorna il manifest (`scripts/update_manifest.py`, targetAbi `12.0.0.0`) con un commit del bot → poi serve `git pull`.
   Le novità vengono dalla sezione `## X.Y.Z` di `CHANGELOG.md` (`scripts/changelog.py`): senza sezione la Action fallisce.
 - `README.md` (inglese, principale) e `README.it.md` (italiano): aggiornarli insieme.
 - `icon.png` – icona ufficiale (512×512). Catalogo: `imageUrl` in `manifest.json`, scritto dalla Action (`--image-url`).
   Installazione manuale: copiare `icon.png` nella cartella del plugin e mettere `"imagePath": "icon.png"` in `meta.json`.
+- `tests/run.mjs` – **tutte le prove senza Jellyfin vero** (traduzioni, TestHost, `web-test`, `maintainerr-test`, `cleanup-test`), pochi secondi: lanciarla a ogni modifica.
+  `tests/FakeFileTransformation/` imita File Transformation (filtro regex) nel TestHost. Su un Jellyfin nuovo in Docker: `tests/library-test.mjs`, `tests/tv-test.mjs`.
 - `tests/TestHost/` – host ASP.NET di prova che compila i sorgenti del plugin contro **stub** delle API Jellyfin (`Stubs.cs`, firme prese dal sorgente v12.4),
   con autenticazione finta (header `X-Test-User: <guid>`, `X-Test-Admin: 1`) e pagina `wwwroot/mock.html` che simula l'header di Jellyfin.
 
@@ -89,7 +95,7 @@ Gli avvisi jfa-go sono visibili solo all'utente interessato.
 ## Controllo a ogni aggiornamento (richiesto dall'utente)
 Ogni versione va controllata anche sul **server principale** dell'utente, per evitare conflitti con altri plugin. L'indirizzo non va scritto
 in questa repo (è pubblica): se non è nella memoria, chiederlo. Solo letture: installazione, riavvio e impostazioni li fa l'utente.
-1. **Prima di pubblicare**: in `/web/` guardare quali altri plugin aggiungono script (oggi JellyClip ed EditorsChoice, con File Transformation)
+1. **Prima di pubblicare**: in `/web/` guardare quali altri plugin aggiungono script (oggi chat/Helpdesk, JellyClip ed EditorsChoice, con File Transformation)
    e provare in locale la nuova versione insieme a loro, con `index.html` e i chunk veri scaricati dal server.
 2. **Dopo che l'utente ha installato e riavviato**: `/web/` e `/web/index.html` contengono il tag di Bacheca una volta sola, con la versione nuova,
    e ancora i tag degli altri plugin; `/Bacheca/client.js` risponde 200 ed è JavaScript valido; i chunk `*-index-html.*.chunk.js`

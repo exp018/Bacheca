@@ -10,7 +10,13 @@ namespace Jellyfin.Plugin.Bacheca.Services;
 /// </summary>
 public static class WebhookParser
 {
-    public sealed record ParseResult(string Type, List<Announcement> Announcements, Outcome? Note = null);
+    public sealed record ParseResult(string Type, List<Announcement> Announcements, Outcome? Note = null)
+    {
+        /// <summary>Titoli non più in eliminazione, da togliere dagli avvisi già pubblicati.</summary>
+        public IReadOnlyCollection<AnnouncedItem> Gone { get; init; } = Array.Empty<AnnouncedItem>();
+
+        public string? Collection { get; init; }
+    }
 
     private static readonly Outcome TestOk = new("test", "Test received successfully: no announcement created.");
     private static readonly Outcome Disabled = new("disabled", "Event disabled in the settings.");
@@ -104,23 +110,32 @@ public static class WebhookParser
             return new ParseResult(type, new(), new Outcome("ignored", "Event ignored."));
         }
 
-        if (enabled == false)
-        {
-            return new ParseResult(type, new(), Disabled);
-        }
-
-        var collection = Str(root, "collectionName");
+        var collection = Str(root, "collectionName")?.Trim();
         int.TryParse(Str(root, "dayAmount"), out var days);
         var items = ReadMaintainerrItems(root, findTitle);
         var titles = items.Select(i => i.Title).OfType<string>().ToList();
         if (titles.Count == 0)
         {
             titles = TitlesFromMessage(Str(root, "message") ?? string.Empty, collection);
+            if (items.Count == 0 || items.Count == titles.Count)
+            {
+                items = titles.Select((t, i) => new AnnouncedItem(items.ElementAtOrDefault(i)?.Id, t)).ToList();
+            }
+        }
+
+        // Gli avvisi già pubblicati si aggiornano anche se questo evento non ne crea di nuovi.
+        var gone = type is "MEDIA_HANDLED" or "MEDIA_REMOVED_FROM_COLLECTION" ? items : new();
+        ParseResult Result(List<Announcement> announcements, Outcome? note = null) =>
+            new(type, announcements, note) { Gone = gone, Collection = collection };
+
+        if (enabled == false)
+        {
+            return Result(new(), Disabled);
         }
 
         if (titles.Count == 0)
         {
-            return new ParseResult(type, new(), new Outcome("notitle", "No title found in the webhook."));
+            return Result(new(), new Outcome("notitle", "No title found in the webhook."));
         }
 
         var count = Math.Max(items.Count, titles.Count);
@@ -134,21 +149,19 @@ public static class WebhookParser
         var announcement = AutoText.Create("maintainerr", kind, new AutoContent
         {
             Key = key,
-            Titles = titles.Take(MaxTitles).ToList(),
+            Titles = titles.Take(AutoContent.MaxTitles).ToList(),
             Count = count,
             Days = Math.Max(0, days),
-            Collection = string.IsNullOrWhiteSpace(collection) ? null : collection.Trim()
+            Collection = string.IsNullOrEmpty(collection) ? null : collection
         });
 
-        // Con un solo titolo ancora presente in libreria: copertina e link alla scheda Jellyfin.
-        if (count == 1 && items.Count == 1 && type != "MEDIA_HANDLED" && Guid.TryParse(items[0].MediaServerId, out var itemId))
+        announcement.Items = items;
+        if (type != "MEDIA_HANDLED")
         {
-            var id = itemId.ToString("N");
-            announcement.ImageUrl = $"Items/{id}/Images/Primary?maxHeight=300";
-            announcement.Link = $"#/details?id={id}";
+            announcement.ShowItem();
         }
 
-        return new ParseResult(type, new() { announcement });
+        return Result(new() { announcement });
     }
 
     // ------------------------------------------------------------- Generico
@@ -177,10 +190,6 @@ public static class WebhookParser
 
     // -------------------------------------------------------------- Helper
 
-    private const int MaxTitles = 8;
-
-    private sealed record MaintainerrItem(string? MediaServerId, string? Title);
-
     /// <summary>
     /// Titoli presi dal testo di Maintainerr: righe "* Titolo" se sono più di uno, altrimenti 'Titolo' tra apici.
     /// Tra apici c'è anche il nome della collezione (con più titoli c'è solo quello): non è un titolo.
@@ -203,9 +212,9 @@ public static class WebhookParser
             .ToList();
     }
 
-    private static List<MaintainerrItem> ReadMaintainerrItems(JsonElement root, Func<Guid, string?> findTitle)
+    private static List<AnnouncedItem> ReadMaintainerrItems(JsonElement root, Func<Guid, string?> findTitle)
     {
-        var result = new List<MaintainerrItem>();
+        var result = new List<AnnouncedItem>();
         if (!TryProp(root, "mediaItems", out var el))
         {
             return result;
@@ -247,7 +256,7 @@ public static class WebhookParser
                 }
 
                 // Senza titolo resta nel conteggio ("e altri N").
-                result.Add(new MaintainerrItem(id, string.IsNullOrWhiteSpace(title) ? null : title.Trim()));
+                result.Add(new AnnouncedItem(id, string.IsNullOrWhiteSpace(title) ? null : title.Trim()));
             }
         }
         catch (JsonException)

@@ -37,6 +37,14 @@ for (const l of Object.keys(L)) {
     }
 }
 
+// Il conto alla rovescia parte dalla data dell'avviso, non da oggi.
+current = 'it';
+for (const [ago, expected] of [[0, 'tra 60 giorni ('], [48, 'tra 12 giorni ('], [59, 'tra 1 giorno ('], [60, 'rimosso oggi.'], [61, 'rimosso a breve.']]) {
+    const createdAt = new Date(Date.now() - ago * 86400000).toISOString();
+    const { message } = I.announcement({ createdAt, auto: { key: 'added', titles: ['Dark'], count: 1, days: 60 } });
+    if (!message.includes(expected)) fail('avviso di', ago, 'giorni fa:', message);
+}
+
 for (const [culture, expected] of [['de-AT', 'de'], ['pt-br', 'pt'], ['en-gb', 'en'], ['ja', 'en'], ['es_419', 'es']]) {
     current = culture;
     if (I.lang() !== expected) fail(culture, 'doveva usare', expected, 'invece di', I.lang());

@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[1],{1:function(e,t){t.default='<div class="page"></div>'}}]);
